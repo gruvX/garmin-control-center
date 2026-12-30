@@ -150,10 +150,10 @@ sealed partial class Center : Window
     }
     public Center()
     {
-        Title = L.Get("Garmin Control Center  •  1.3.0  •  Неофициальная версия"); FontFamily = new("Segoe UI"); Background = B(Bg); Foreground = B(FG);
+        Title = "WristQuay   /   " + L.Get("Настройки"); FontFamily = new("Segoe UI"); Background = B(Bg); Foreground = B(FG);
         Width = Math.Min(1150, SystemParameters.WorkArea.Width); Height = Math.Min(830, SystemParameters.WorkArea.Height);
         MinWidth = 950; MinHeight = 620; WindowStartupLocation = WindowStartupLocation.CenterScreen; UseLayoutRounding = true;
-        var brand = Row(Dial(40), Gap(10), Stack(T("GARMIN", 15, FG, true), T("Control Center", 13, Dim)));
+        var brand = Row(Dial(40), Gap(10), Stack(T("WristQuay", 15, FG, true), T("Control Center", 13, Dim)));
         var side = new DockPanel { LastChildFill = true };
         var languages = (string[])L.Names.Clone();
         languages[0] = L.Get("Автовыбор (Windows)");

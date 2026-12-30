@@ -1,4 +1,4 @@
-# Garmin Control Center
+# WristQuay
 
 Windows lietotne Garmin pulksteņa iestatījumu apskatei, dublēšanai un rediģēšanai, izmantojot USB. Garmin konts nav nepieciešams. Neatkarīgs projekts, ko Garmin neizstrādā un neatbalsta.
 
@@ -6,14 +6,20 @@ Windows lietotne Garmin pulksteņa iestatījumu apskatei, dublēšanai un rediģ
 
 ![Iestatījumu redaktors ar parauga datiem](docs/latvian.png)
 
+## Izmēģini bez pulksteņa
+
+Pēc instalēšanas lietotnes mapē atver PowerShell un palaid `.\wristquay.exe --demo`. Demonstrācijas režīmā tiek izmantoti parauga dati. Izmaiņas pulkstenī ierakstīt nevar.
+
+Galvenais logs un FIT izmaiņu pārbaude ir izstrādāti Rust valodā. Saskarnei nepieciešama [Microsoft Edge WebView2 vide](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). USB savienojumam, kopiju aizsardzībai un papildu rīkiem tiek izmantots .NET 10 modulis. Atstāj mapi `adapter` blakus programmai. Versija 2.0 ir pārbaudīta ar simulētām ierīcēm.
+
 ## Pirmā palaišana
 
 1. Instalē [Microsoft .NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Lejupielādē visu ZIP arhīvu, pārbaudi tā SHA-256 kontrolsummu un izpako visus failus. Lietotne nav digitāli parakstīta.
 2. Sagaidi Garmin Express atjauninājumu beigas un aizver to. Pievieno vienu pulksteni ar USB datu kabeli. Izvēlies MTP vai noņemamā diska režīmu.
-3. Palaid `GarminControlCenter.exe`. Sākumā programma izmanto Windows displeja valodu. Kreisajā pusē zem **Programmas valoda** vari izvēlēties latviešu, angļu vai krievu valodu. Citām Windows valodām noklusējums ir angļu.
+3. Palaid `wristquay.exe`. Sākumā programma izmanto Windows displeja valodu. Valodu izvēlnē kreisajā pusē vari izvēlēties latviešu, angļu vai krievu valodu. Citām Windows valodām noklusējums ir angļu.
 4. Izvēlies **Atjaunot** un **Veidot kopiju**. Šifrētās kopijas un melnraksti glabājas atsevišķi katram pulkstenim pašreizējā Windows lietotāja profilā.
-5. Sadaļā **Iestatījumi** izmēģini vienu viegli atceļamu izmaiņu. Izvēlies **Pārbaudīt failu**, lai pārbaudītu melnrakstu atmiņā. **Sūtīt uz pulksteni** pieprasa apstiprinājumu.
-6. Sagaidi pārsūtīšanas beigas. Atvieno pulksteni, sagaidi ciparnīcu un statusu **USB atvienots**, tad pievieno vēlreiz. Rezultātu pārbaudi arī pulkstenī.
+5. Sadaļā **Iestatījumi** izmēģini vienu viegli atceļamu izmaiņu. Izvēlies **Pārbaudīt izmaiņas**, lai pārbaudītu melnrakstu atmiņā. **Sūtīt uz pulksteni** pieprasa apstiprinājumu.
+6. Sagaidi pārsūtīšanas beigas. Atvieno pulksteni, sagaidi ciparnīcu un pievieno pulksteni vēlreiz. Izvēlies **Atjaunot**. Rezultātu pārbaudi arī pulkstenī.
 
 ## Saderība
 

@@ -6,9 +6,14 @@ Please use [Issues](https://github.com/gruvX/garmin-control-center/issues) in En
 
 ## Interface translations
 
-The embedded Languages.json catalog maps Russian source strings to English and Latvian translations, in that order. Keep placeholders, spaces and newlines intact. Use L.Get for labels and L.F for formatted values. Calibration and stored device data must stay independent of the UI language. The self-test checks formatting, language preferences, calibration and WPF pages without a connected watch.
+The desktop strings live in `ui/app.js` in English, Russian and Latvian order. The embedded Languages.json catalog maps Russian source strings to English and Latvian translations, in that order. Keep placeholders, spaces and newlines intact. Use L.Get for labels and L.F for formatted values. Calibration and stored device data must stay independent of the UI language. The self-test checks formatting, language preferences, calibration and WPF pages without a connected watch.
 
 ## Code layout
+
+- `src/main.rs` hosts the embedded `ui/` interface and dispatches commands off the UI thread.
+- `src/engine.rs` manages session state and the local adapter protocol.
+- `src/fit.rs` parses FIT and computes an independent byte-level diff.
+- `Bridge.cs` verifies the editor output and connects it to the Windows subsystem.
 
 - `Fit.cs` parses the device descriptor and FIT records, validates checksums and edits known fields.
 - `Transport.cs` discovers MTP devices and removable drives.

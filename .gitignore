@@ -28,3 +28,23 @@
 !/Languages.json
 !/docs/latvian.png
 !/README.lv.md
+
+# Only reviewed sources and synthetic screenshots are eligible for publication.
+!/Bridge.cs
+!/build.ps1
+!/Cargo.toml
+!/Cargo.lock
+!/build.rs
+!/RUST-NOTICES.txt
+!/src/
+/src/*
+!/src/main.rs
+!/src/engine.rs
+!/src/fit.rs
+!/src/mark.rs
+!/ui/
+/ui/*
+!/ui/index.html
+!/ui/style.css
+!/ui/app.js
+!/docs/russian.png

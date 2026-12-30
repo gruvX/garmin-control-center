@@ -18,11 +18,15 @@ static class Start
         }
         L.Init();
         using var guard = new Mutex(true, @"Local\GarminControlCenter.Personal", out bool single);
+        if (args.Contains("--bridge")) return Bridge.Run(single);
         if (!single) { MessageBox.Show(L.Get("Garmin Control Center уже запущен. Открой окно на панели задач.")); return 0; }
         var app = new Application();
         app.DispatcherUnhandledException += (s, e) => { e.Handled = true; MessageBox.Show(L.Get("Операция прервана. ") + (e.Exception is DeviceError or InvalidDataException ? e.Exception.Message : L.Get("Обнови данные и проверь доступ к устройству.")), "Garmin Control Center"); };
         Vault.Resume();
-        return app.Run(new Center());
+        var window = new Center();
+        if (args.Length == 2 && args[0] == "--page" && int.TryParse(args[1], out var page) && page >= 0 && page <= 8)
+            window.Loaded += async (_, _) => { await Task.Delay(350); window.Go(page); };
+        return app.Run(window);
     }
 }
 sealed class Fake : IStore
@@ -45,7 +49,7 @@ sealed class Fake : IStore
 static class Test
 {
     // A small synthetic FIT file. No watch, SDK, account or data export required.
-    static byte[] Fixture(IEnumerable<Option>? fields = null)
+    internal static byte[] Fixture(IEnumerable<Option>? fields = null)
     {
         var data = new List<byte> { 64, 0, 0, 0, 0, 2, 0, 1, 0, 3, 4, 140, 0, 2, 57, 48, 0, 0 };
         foreach (var row in (fields ?? Settings.Schema).GroupBy(o => o.M))
