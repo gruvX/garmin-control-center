@@ -89,6 +89,7 @@ fn main() {
     }
     use base64::{Engine as _, engine::general_purpose::STANDARD};
     let studio = include_str!("../ui/studio.js")
+        .replace("/*DESIGNER*/", include_str!("../ui/designer.js"))
         .replace(
             "__GLYPHS__",
             &include_str!("../face/digits.json").replace(['\n', '\r'], ""),
@@ -103,7 +104,9 @@ fn main() {
             concat!(
                 include_str!("../ui/style.css"),
                 "\n",
-                include_str!("../ui/studio.css")
+                include_str!("../ui/studio.css"),
+                "\n",
+                include_str!("../ui/designer.css")
             ),
         )
         .replace(
@@ -125,7 +128,7 @@ fn main() {
         .with_ipc_handler(move |req| {
             let body = req.body();
             let studio = body.starts_with(r#"{"cmd":"studio"#);
-            if body.len() < 8192 || (studio && body.len() <= 5_000_000) {
+            if body.len() < 8192 || (studio && body.len() <= 18_000_000) {
                 let _ = requests.send_event(Message::Input(req.body().clone()));
             }
         })

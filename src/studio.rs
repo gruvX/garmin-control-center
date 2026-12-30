@@ -92,6 +92,8 @@ impl Art {
         Ok(b)
     }
 }
+#[path = "composer.rs"]
+mod composer;
 pub const TARGET: &str = "fenix9pro51mm";
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
@@ -111,6 +113,8 @@ pub struct Design {
     pub tint: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     art: Option<Art>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pro: Option<composer::Composer>,
 }
 #[derive(Serialize, Deserialize, Default)]
 struct Tools {
@@ -148,7 +152,7 @@ fn to_bytes<T: Serialize>(v: &T) -> Result<Vec<u8>> {
 }
 fn load<T: serde::de::DeserializeOwned>(p: &Path) -> Result<T> {
     let b = fs::read(p).map_err(|_| "vault")?;
-    require(b.len() < 2_600_000)?;
+    require(b.len() < 10_000_000)?;
     serde_json::from_slice(&b).map_err(|_| "invalid")
 }
 fn configured() -> Tools {
@@ -309,6 +313,9 @@ fn signing_file() -> Result<SigningFile> {
 }
 impl Design {
     pub fn validate(&self) -> Result<()> {
+        if let Some(pro) = &self.pro {
+            pro.validate(self)?;
+        }
         if let Some(art) = &self.art {
             art.validate()?;
         }
@@ -387,7 +394,7 @@ impl Design {
                 [214, 88, 214, 214, 342, 391],
             ),
         };
-        include_str!("../face/Studio.mc")
+        let base = include_str!("../face/Studio.mc")
             .replace("@INK@", a.map_or("EFF8F3", |a| &a.ink))
             .replace("@XS@", &format!("{:?}", a.map_or(fallback.0, |a| a.x)))
             .replace("@YS@", &format!("{:?}", a.map_or(fallback.1, |a| a.y)))
@@ -422,7 +429,12 @@ impl Design {
             .replace("@SLOTS@", &format!("{:?}", self.slots))
             .replace("@HOUR12@", &self.hour12.to_string())
             .replace("@TINT@", &self.tint.to_string())
-            .replace("@DAYFIRST@", &self.day_first.to_string())
+            .replace("@DAYFIRST@", &self.day_first.to_string());
+        if let Some(pro) = &self.pro {
+            pro.code(base)
+        } else {
+            base
+        }
     }
     fn source(&self) -> Result<PathBuf> {
         let dir = self.dir()?.join("Generated");
@@ -441,10 +453,15 @@ impl Design {
         } else {
             ""
         };
+        let assets = if let Some(pro) = &self.pro {
+            pro.resources(&dir)?
+        } else {
+            String::new()
+        };
         for (name,data) in [
  ("manifest.xml",self.manifest()),("monkey.jungle","project.manifest = manifest.xml\nbase.sourcePath = source\nbase.resourcePath = resources\n".into()),
  ("source/Studio.mc",self.code()),
- ("resources/resources.xml",format!(r#"<resources><string id="Name">{}</string><bitmap id="Icon" filename="icon.svg"/>{photo}</resources>"#,self.name)),
+ ("resources/resources.xml",format!(r#"<resources><string id="Name">{}</string><bitmap id="Icon" filename="icon.svg"/>{photo}{assets}</resources>"#,self.name)),
  ("resources/icon.svg",format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="65" height="65" viewBox="0 0 65 65"><circle cx="32" cy="32" r="31" fill="#111918"/><circle cx="32" cy="32" r="27" stroke="#{}" fill="none" stroke-width="3"/><path d="M12 32 L21 32 L26 19 L34 46 L40 27 L44 32 L53 32" stroke="#{}" fill="none" stroke-width="4"/></svg>"##,self.color,self.color))
  ]{write(&dir.join(name),data.as_bytes())?;}
         Ok(dir)
@@ -476,6 +493,9 @@ impl Design {
         Ok((record.filename, data))
     }
     fn compile(&self) -> Result<()> {
+        if self.pro.as_ref().is_some_and(|p| !p.has_time()) {
+            return Err("invalid");
+        }
         let tools = configured();
         if !tools.java.is_file()
             || !tools.jar.is_file()
@@ -611,10 +631,10 @@ mod tests {
             day_first: true,
             tint: true,
             art: None,
+            pro: None,
         }
     }
-    #[test]
-    fn studio_layers_round_trip_and_reject_invalid_placements() {
+    fn art_example() -> Design {
         let mut d = example();
         d.art = Some(
             serde_json::from_value(json!({
@@ -626,6 +646,47 @@ mod tests {
             }))
             .unwrap(),
         );
+        d
+    }
+    #[test]
+    fn free_layers_validate_and_generate_data_driven_code() {
+        let mut d = art_example();
+        let mut piece = json!({"kind":"ring","x":233,"y":233,"size":416,"height":48,"width":7,
+            "color":"9AAEFF","glow":8,"depth":3,"font":0,"source":0,"variant":0,"rotation":0,
+            "text":"Never inline user text","image":"","locked":false,"hidden":false});
+        let make = |items: Vec<Value>| {
+            serde_json::from_value(json!({"font_data":"","font_name":"","layers":items})).unwrap()
+        };
+        d.pro = Some(make(vec![piece.clone()]));
+        d.validate().unwrap();
+        let code = d.code();
+        assert!(
+            code.contains("ring(233,233,416,7")
+                && !code.contains("Never inline")
+                && !code.contains('@')
+        );
+        assert!(!d.pro.as_ref().unwrap().has_time());
+        piece["kind"] = json!("chart");
+        d.pro = Some(make(vec![piece.clone()]));
+        assert!(d.code().contains("chart(233,233,416,48"));
+        assert!(d.code().contains("collect();historyTime=now;"));
+        d.pro = Some(make(vec![piece.clone(); 13]));
+        assert!(d.validate().is_err());
+        piece["kind"] = json!("time");
+        piece["size"] = json!(95);
+        d.pro = Some(make(vec![piece.clone()]));
+        assert!(d.pro.as_ref().unwrap().has_time());
+        let hash = d.fingerprint();
+        piece["x"] = json!(220);
+        d.pro = Some(make(vec![piece.clone()]));
+        assert_ne!(hash, d.fingerprint());
+        piece["color"] = json!(";oops!");
+        d.pro = Some(make(vec![piece]));
+        assert!(d.validate().is_err());
+    }
+    #[test]
+    fn studio_layers_round_trip_and_reject_invalid_placements() {
+        let mut d = art_example();
         d.validate().unwrap();
         let data = to_bytes(&d).unwrap();
         let saved: Design = serde_json::from_slice(&data).unwrap();
@@ -643,6 +704,23 @@ mod tests {
         a.scene = 1;
         a.x[1] = 500;
         assert!(d.validate().is_err());
+    }
+    #[test]
+    #[ignore = "Uses a local Connect IQ SDK and exported synthetic editor fixtures"]
+    fn studio_composer_sdk() {
+        let path = PathBuf::from(std::env::var_os("WRISTQUAY_FIXTURES").unwrap());
+        for i in [0, 1] {
+            let mut d: Design = load(&path.join(format!("ion{i}.json"))).unwrap();
+            d.id = uuid().unwrap();
+            d.save().unwrap();
+            let saved = load::<Design>(&d.dir().unwrap().join("face.json")).unwrap();
+            assert_eq!(saved.fingerprint(), d.fingerprint());
+            println!("Compiling {}", d.name);
+            d.compile().unwrap();
+            println!("{} bytes", saved.product().unwrap().1.len());
+            d.name.push('X');
+            assert!(d.product().is_err());
+        }
     }
     #[test]
     fn designs_are_data() {

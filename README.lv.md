@@ -10,17 +10,21 @@ Windows lietotne Garmin pulksteņa iestatījumu apskatei, dublēšanai un rediģ
 
 Pēc instalēšanas lietotnes mapē atver PowerShell un palaid `.\wristquay.exe --demo`. Demonstrācijas režīmā tiek izmantoti parauga dati. Izmaiņas pulkstenī ierakstīt nevar.
 
-**WristQuay 3.2** ir viena Rust programma. USB, FIT, dublējumi un papildu rīki darbojas bez .NET. Saskarni attēlo Microsoft Edge WebView2. Aizver iepriekšējo versiju un izpako jauno atsevišķā mapē. Esošie šifrētie dublējumi ir pieejami ar to pašu Windows kontu. Lasīšana, dublēšana un izmaiņu priekšskatījums ir pārbaudīti arī ar fēnix 9 Pro inReach 51 mm (8.26). Ja nav pieejams pašreizējais uzlādes līmenis, programma parāda pēdējo žurnāla mērījumu ar UTC laiku.
+**WristQuay 3.3** ir viena Rust programma. USB, FIT, dublējumi un papildu rīki darbojas bez .NET. Saskarni attēlo Microsoft Edge WebView2. Aizver iepriekšējo versiju un izpako jauno atsevišķā mapē. Esošie šifrētie dublējumi ir pieejami ar to pašu Windows kontu. Lasīšana, dublēšana un izmaiņu priekšskatījums ir pārbaudīti arī ar fēnix 9 Pro inReach 51 mm (8.26). Ja nav pieejams pašreizējais uzlādes līmenis, programma parāda pēdējo žurnāla mērījumu ar UTC laiku.
 
 ## Ciparnīcu studija
 
-Izvēlies vienu no sešām veidnēm — Alpine, Aurora, Circuit, Meridian, Vector vai Duplex. Kreisajā pusē var atvērt iepriekš saglabātu projektu. Pievieno JPG, PNG vai WebP attēlu līdz 25 MB un velc to uz ciparnīcas. Tuvini ar peles ritenīti. Pagriez attēlu, maini tā gaišumu vai izvēlies melnbalto režīmu.
+Izvēlies **Tukšs**, lai sāktu no nulles, vai **Ion**, lai izpētītu gatavu piemēru. Pievieno laiku, datumu, pulsa grafiku, progresa gredzenus, tekstu, ikonas un paneļus. Maini izmēru, velkot rāmja stūrus. Iespējams līdz 32 slāņiem, tajā skaitā 12 dinamiskiem un 6 skaitļu slāņiem. Importē vienu fontu projektam (TTF, OTF, WOFF vai WOFF2 līdz 3 MB) un ikonas (SVG, PNG, JPG vai WebP līdz 8 MB). Projektā saglabājas fonta un ikonu dati. Lieto tikai saturu, kuru drīksti izplatīt. Jauno ciparnīcu darbība pulkstenī nav pārbaudīta.
+
+[Pamācība angliski](docs/garmin-watch-face-editor.md) · [Pamācība krieviski](docs/garmin-watch-face-editor.ru.md)
+
+Atver **Veidnes**. Izvēlies vienu no sešām veidnēm — Alpine, Aurora, Circuit, Meridian, Vector vai Duplex. Kreisajā pusē var atvērt iepriekš saglabātu projektu. Pievieno JPG, PNG vai WebP attēlu līdz 25 MB un velc to uz ciparnīcas. Tuvini ar peles ritenīti. Pagriez attēlu, maini tā gaišumu vai izvēlies melnbalto režīmu.
 
 Izvēlies laika, datuma, teksta vai datu slāni. Maini tā pozīciju ar peli, koordinātēm vai bultiņām. Ctrl+Z atsauc izmaiņas. Ctrl+Y tās atjauno. Priekšskatījumā redzams vietējais laiks un parauga dati. Always On režīmā fotoattēls un uzraksts ir paslēpti.
 
 Saglabājot projektu, arī demonstrācijas režīmā, lietotne atjauno Monkey C pirmkodu mapē %LOCALAPPDATA%\GarminControlCenter\Studio\Projects. Pirms manuālas rediģēšanas nokopē mapi **Generated**. Projekts satur samazinātu visa fotoattēla kopiju, arī daļas ārpus kadra. Būvējumā ir ciparnīcas fons. Glabā šos failus privāti.
 
-Lai izveidotu `.prg`, vajadzīga Java un [Garmin Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) ar pulksteņa profilu. Ja vajadzīgs, norādi `java.exe` un `bin/monkeybrains.jar`. Izvēlies AMOLED profilu, kas atbalsta ciparnīcas un kura platums un augstums ir vienādi, vismaz 360 pikseļi. Pārbaudi ciparnīcu savā ierīcē. No studijas failu var nosūtīt tikai uz fēnix 9 Pro inReach 51 mm pēc apstiprinājuma.
+Lai izveidotu `.prg`, vajadzīga Java un [Garmin Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) ar pulksteņa profilu. Ja vajadzīgs, norādi `java.exe` un `bin/monkeybrains.jar`. Izvēlies AMOLED profilu, kas atbalsta ciparnīcas un kura platums un augstums ir vienādi, no 360 līdz 600 pikseļiem. Pārbaudi ciparnīcu savā ierīcē. No studijas failu var nosūtīt tikai uz fēnix 9 Pro inReach 51 mm pēc apstiprinājuma.
 
 Atsevišķu lokālu parakstīšanas atslēgu aizsargā Windows DPAPI. Kompilēšanas laikā lietotne izveido pagaidu failu ar nešifrētu atslēgu. Nepublicē Studio mapi.
 

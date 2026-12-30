@@ -1161,9 +1161,14 @@ function tools() {
 function render() {
   $("#app").classList.toggle("editing", page === "studio");
   if (page === "studio") {
+    const listTop = $(".pieceList")?.scrollTop || 0;
     const top = $(".inspector")?.scrollTop || 0;
     $("#app").innerHTML = studio();
     $(".inspector").scrollTop = top;
+    if ($(".pieceList")) {
+      $(".pieceList").scrollTop = listTop;
+      $(".pieceList .selected")?.scrollIntoView({ block: "nearest" });
+    }
     repaint();
     return;
   }
@@ -1220,7 +1225,7 @@ function render() {
     picker +
     '<div class="version">' +
     t("official") +
-    '<br>v3.2.0 &nbsp; / &nbsp; Windows</div></footer></aside><main><div class="content"><header><h1>' +
+    '<br>v3.3.0 &nbsp; / &nbsp; Windows</div></footer></aside><main><div class="content"><header><h1>' +
     t(page) +
     '</h1><div class="row">' +
     status +

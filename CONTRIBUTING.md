@@ -18,6 +18,7 @@ The desktop strings in `ui/app.js` use English, Russian and Latvian in that orde
 - `src/vault.rs` handles Windows DPAPI, ZIP archives and saved drafts.
 - `src/profile.rs` validates profiles, calibration and recovery.
 - `src/desktop.rs` handles Windows dialogs and language selection.
+- The free editor is in `ui/designer.js`, `ui/designer.css`, `src/composer.rs` and `face/Composer.mc`. Use only synthetic fixtures for screenshots and SDK tests.
 - `src/studio.rs`, `ui/studio.js`, `ui/studio.css` `face/digits.json` and `face/Studio.mc` implement local design, preview, source generation and optional compilation.
 - `src/tests.rs` exercises simulated devices in isolated temporary folders.
 

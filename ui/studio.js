@@ -116,7 +116,8 @@ function migrate(d) {
   d.shift = 0;
   return d;
 }
-let face = preset(),
+/*DESIGNER*/
+let face = designer.create(),
   studioState = null,
   studioTab = 0,
   asleep = false,
@@ -243,6 +244,7 @@ function plate(f, side) {
 
 function paintFace(canvas, f, sleep = false, now = new Date()) {
   if (!canvas) return;
+  if (f.pro) return designer.paint(canvas, sleep, now);
   const q = canvas.getContext("2d"),
     accent = "#" + f.color,
     dim =
@@ -503,7 +505,7 @@ function repaint() {
   const stage = $(".bench");
   if (stage) stage.style.setProperty("--flair", "#" + face.color);
   const hint = $(".studioHint");
-  if (hint) {
+  if (hint && !face.pro) {
     const cut = face.art.visible.some((show, i) => {
       if (!show) return false;
       const [x, y, w, h] = bounds(i);
@@ -685,30 +687,34 @@ function studio() {
     '<div class="tabLine">' +
     tabs.map((v, i) => chip(v, "editTab:" + i, studioTab === i)).join("") +
     "</div>";
-  const stack = [0, 1, 2, 3, 4, 5, 6]
-    .map(
-      (i) =>
-        '<div class="layerRow ' +
-        (layer === i && studioTab !== 2 ? "selected" : "") +
-        " " +
-        (a.visible[i] === false ? "ghost" : "") +
-        '"><button data-action="pick:' +
-        i +
-        '">' +
-        icon(["studio", "date", "diag", "diag", "diag", "text", "photo"][i]) +
-        "<span>" +
-        layerNames[i] +
-        "</span></button>" +
-        (i && i < 6
-          ? ib(
-              "toggle:" + i,
-              a.visible[i] ? "eye" : "hidden",
-              L("Toggle", "Показать / скрыть", "Rādīt / slēpt"),
-            )
-          : "") +
-        "</div>",
-    )
-    .join("");
+  const stack = face.pro
+    ? designer.list(ib)
+    : [0, 1, 2, 3, 4, 5, 6]
+        .map(
+          (i) =>
+            '<div class="layerRow ' +
+            (layer === i && studioTab !== 2 ? "selected" : "") +
+            " " +
+            (a.visible[i] === false ? "ghost" : "") +
+            '"><button data-action="pick:' +
+            i +
+            '">' +
+            icon(
+              ["studio", "date", "diag", "diag", "diag", "text", "photo"][i],
+            ) +
+            "<span>" +
+            layerNames[i] +
+            "</span></button>" +
+            (i && i < 6
+              ? ib(
+                  "toggle:" + i,
+                  a.visible[i] ? "eye" : "hidden",
+                  L("Toggle", "Показать / скрыть", "Rādīt / slēpt"),
+                )
+              : "") +
+            "</div>",
+        )
+        .join("");
   const colors =
     title(L("Palette", "Палитра", "Palete")) +
     '<div class="swatches">' +
@@ -834,9 +840,19 @@ function studio() {
         100,
         "%",
       ) +
-      colors +
-      sec() +
-      format();
+      (face.pro
+        ? row(
+            "Always On",
+            select(
+              "aod",
+              [byLayer(0), L("Off", "Отключён", "Izslēgts")],
+              face.aod,
+              [1, 2],
+            ),
+          )
+        : colors + sec() + format());
+  } else if (studioTab === 1 && face.pro) {
+    fields = designer.inspector(ib);
   } else if (studioTab === 1) {
     const i = layer;
     fields = title(layerNames[i]);
@@ -1056,22 +1072,18 @@ function studio() {
     ) +
     "</div>";
   const left =
-    '<section class="trackList">' +
+    '<section class="trackList ' +
+    (face.pro ? "free" : "") +
+    '">' +
     title(L("Project", "Проект", "Projekts")) +
     '<div class="projectLine">' +
     picker +
     ib("copyFace", "copy", L("Duplicate", "Копия", "Kopija")) +
     "</div>" +
-    title(tabs[1]) +
+    designer.choices() +
+    (face.pro ? "" : title(tabs[1])) +
     stack +
-    '<div class="spring"></div><div class="privacy">' +
-    icon("photo") +
-    L(
-      "Photos stay on this PC unless you transfer a build.",
-      "Фото остаётся на компьютере до отправки сборки.",
-      "Foto paliek datorā, līdz nosūti būvējumu.",
-    ) +
-    "</div></section>";
+    "</section>";
   const mode =
     '<div class="switcher">' +
     chip(L("Active", "Активный", "Aktīvs"), "wakeFace", !asleep) +
@@ -1097,22 +1109,26 @@ function studio() {
       "Местное время · примеры данных",
       "Vietējais laiks · parauga dati",
     ) +
-    '</div></div><div class="gallery">' +
-    themes
-      .map(
-        (name, i) =>
-          '<button data-action="theme:' +
-          i +
-          '" class="' +
-          (selectedTheme === i ? "picked" : "") +
-          '"><canvas data-mini="' +
-          i +
-          '" width="166" height="166"></canvas>' +
-          name +
-          "</button>",
-      )
-      .join("") +
-    "</div></div>";
+    "</div></div>" +
+    (face.pro
+      ? designer.toolbar()
+      : '<div class="gallery">' +
+        themes
+          .map(
+            (name, i) =>
+              '<button data-action="theme:' +
+              i +
+              '" class="' +
+              (selectedTheme === i ? "picked" : "") +
+              '"><canvas data-mini="' +
+              i +
+              '" width="166" height="166"></canvas>' +
+              name +
+              "</button>",
+          )
+          .join("") +
+        "</div>") +
+    "</div>";
   return (
     '<main class="workshop">' +
     bar +
@@ -1123,10 +1139,11 @@ function studio() {
     tabBar +
     '<div class="inspector">' +
     fields +
-    '</div></section></div><input hidden id="uploadPhoto" type="file" accept="image/png,image/jpeg,image/webp"></main>'
+    '</div></section></div><input hidden type="file" id="typeFile" accept=".ttf,.otf,.woff,.woff2"><input hidden type="file" id="iconFile" accept="image/png,image/svg+xml,image/jpeg,image/webp"><input hidden id="uploadPhoto" type="file" accept="image/png,image/jpeg,image/webp"></main>'
   );
 }
 function startEdit() {
+  designer.setIndex(-1);
   undoStack = [];
   redoStack = [];
   drag = null;
@@ -1140,6 +1157,7 @@ function startEdit() {
 function snapshot() {
   return {
     face: structuredClone(face),
+    sel: designer.index,
     selectedTheme,
     studioDirty,
     studioBuilt,
@@ -1147,7 +1165,7 @@ function snapshot() {
 }
 function historyStep() {
   undoStack.push(snapshot());
-  if (undoStack.length > 40) undoStack.shift();
+  if (undoStack.length > (face.pro ? 18 : 40)) undoStack.shift();
   redoStack = [];
 }
 function markEdit(refresh = true) {
@@ -1175,7 +1193,9 @@ function pick(i) {
 }
 function studioAction(action, arg) {
   const a = face.art;
+  if (designer.action(action, arg)) return;
   if (action === "editTab") {
+    if (face.pro && arg === "0") designer.setIndex(-1);
     studioTab = +arg;
     if (studioTab === 0) layer = 6;
     if (studioTab === 1 && layer === 6) layer = 0;
@@ -1201,7 +1221,9 @@ function studioAction(action, arg) {
       action === "undo" ? [undoStack, redoStack] : [redoStack, undoStack];
     if (!from.length) return;
     to.push(snapshot());
-    ({ face, selectedTheme, studioDirty, studioBuilt } = from.pop());
+    const prev = from.pop();
+    designer.setIndex(prev.sel);
+    ({ face, selectedTheme, studioDirty, studioBuilt } = prev);
     studioMessage = "";
     typing = null;
     underlay = null;
@@ -1210,6 +1232,7 @@ function studioAction(action, arg) {
   }
   if (action === "photoFile") return $("#uploadPhoto").click();
   if (["studioSave", "studioBuild"].includes(action)) {
+    if (face.pro) return designer.exportScene(action);
     const pic = currentPhoto(a);
     if (pic && !pic.naturalWidth) return badImage();
     const bitmap = plate(face, editorTarget())
@@ -1343,6 +1366,7 @@ async function importPhoto(file) {
       mono: false,
     });
     studioTab = 0;
+    if (face.pro) designer.setIndex(-1);
     layer = 6;
     asleep = false;
     selectedTheme = -1;
@@ -1375,7 +1399,7 @@ document.addEventListener("change", (e) => {
     }
     if (el.value) send("studioOpen", { design: { ...preset(), id: el.value } });
     else {
-      face = preset();
+      face = designer.create(true);
       face.device = studioState.devices[0]?.id || face.device;
       studioDirty = false;
       studioBuilt = false;
@@ -1456,6 +1480,7 @@ function syncCoords() {
   }
 }
 document.addEventListener("pointerdown", (e) => {
+  if (face.pro) return;
   if (e.target.id !== "dial" || asleep || request || e.button !== 0) return;
   const [x, y] = dialXY(e),
     a = face.art;
@@ -1530,7 +1555,7 @@ for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
 document.addEventListener(
   "wheel",
   (e) => {
-    if (e.target.id !== "dial" || asleep || request) return;
+    if (face.pro || e.target.id !== "dial" || asleep || request) return;
     e.preventDefault();
     const a = face.art,
       k =
@@ -1569,6 +1594,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (
+    face.pro ||
     asleep ||
     layer === 6 ||
     !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)

@@ -1,4 +1,4 @@
-WristQuay 3.2.0 | Rust dependency notices for Windows x64
+WristQuay 3.3.0 | Rust dependency notices for Windows x64
 
 License texts for the locked dependency set, including build tools. Alternative license texts are preserved as supplied. These licenses apply to their respective components.
 WebView2 Rust binding license from https://github.com/wravery/webview2-rs/blob/main/LICENSE
