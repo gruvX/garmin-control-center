@@ -1,0 +1,19 @@
+# Public source allowlist. Local backups, device files and builds stay untracked.
+/*
+!/.gitignore
+!/*.cs
+!/*.csproj
+!/packages.lock.json
+!/README.md
+!/README.ru.md
+!/THIRD-PARTY-NOTICES.md
+!/CONTRIBUTING.md
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/build.yml
+!/docs/
+/docs/*
+!/docs/overview.png
+!/docs/settings.png
