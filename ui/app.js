@@ -136,6 +136,32 @@ function terrain() {
 }
 const visual = terrain() + watch();
 const D = {
+  studio: ["Face Studio", "Конструктор", "Ciparnīcu studija"],
+  studioBuild: [
+    "Compiling locally…",
+    "Идёт локальная сборка…",
+    "Notiek kompilēšana…",
+  ],
+  compileError: [
+    "Build failed. Open compile.log in the project folder.",
+    "Ошибка сборки. Подробности в compile.log в папке проекта.",
+    "Kļūda. Skati compile.log projekta mapē.",
+  ],
+  noSdk: [
+    "Select the local SDK (monkeybrains.jar), Java and install the target profile in SDK Manager.",
+    "Выбери SDK (monkeybrains.jar), Java и установи профиль часов через SDK Manager.",
+    "Izvēlies SDK (monkeybrains.jar), Java un instalē pulksteņa profilu SDK Manager.",
+  ],
+  signing: [
+    "Could not create the local Studio key.",
+    "Не удалось создать локальный ключ Studio.",
+    "Neizdevās izveidot Studio atslēgu.",
+  ],
+  badName: [
+    "Name the project with up to 24 letters or digits.",
+    "Введи название из букв и цифр до 24 символов.",
+    "Izmanto līdz 24 burtiem vai cipariem.",
+  ],
   usb: [
     "Check the USB cable and close other watch apps.",
     "Проверь USB и закрой другие программы, работающие с часами.",
@@ -293,6 +319,10 @@ const D = {
   firmware: ["Installed software", "Версия ПО", "Programmatūra"],
 };
 const icons = {
+  studio:
+    "M8 3V1h8v2M8 21v2h8v-2 M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18 M12 7v5l3 2",
+  copy: "M9 8h11v13H9zM5 16H3V3h12v2",
+  build: "M8 5l-6 7 6 7M16 5l6 7-6 7M14 4l-4 16",
   overview: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   settings:
     "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9M7 4h4v4H7zM13 10h4v4h-4zM8 16h4v4H8z",
@@ -359,7 +389,13 @@ function send(cmd, extra = {}) {
   if (request) return;
   request = cmd;
   document.body.classList.add("loading");
-  $("#notice").textContent = t(cmd === "scan" ? "checking" : "busy");
+  $("#notice").textContent = t(
+    cmd === "studioBuild"
+      ? "studioBuild"
+      : cmd === "scan"
+        ? "checking"
+        : "busy",
+  );
   $("#notice").className = "show";
   clearTimeout(noticeTimer);
   window.ipc.postMessage(JSON.stringify({ cmd, ...extra }));
@@ -410,10 +446,19 @@ window.receive = (reply) => {
   lang = reply.language || lang;
   choice = reply.choice || choice;
   let r = reply.result;
+  if (r.mode === "studio") {
+    studioResult(r, last);
+    if (window.checkUI && $("#dial")?.getContext("2d") && $("#projectPicker"))
+      window.ipc.postMessage("rendered");
+    return;
+  }
   if (r.mode === "preview") {
     review(r.bytes);
-    if (window.checkUI && $("#modal").open && r.bytes > 0)
-      window.ipc.postMessage("rendered");
+    if (window.checkUI && $("#modal").open && r.bytes > 0) {
+      $("#modal").close();
+      go("studio");
+      send("studioList");
+    }
     return;
   }
   if (r.mode === "profileSaved") {
@@ -467,6 +512,14 @@ window.receive = (reply) => {
   if (last === "language") group = "";
   render();
   if (last === "backup") toast(t("backed"));
+  if (last === "studioDeploy")
+    toast(
+      tr(
+        "Transferred and verified",
+        "Файл передан и проверен",
+        "Fails nosūtīts un pārbaudīts",
+      ),
+    );
   if (["install", "learn", "profileApply", "recover"].includes(last))
     toast(t("good"));
   if (window.checkUI && isDemo() && $(".watch") && editable().length === 27) {
@@ -1104,17 +1157,22 @@ function tools() {
     "</article>"
   );
 }
+/*STUDIO*/
 function render() {
   const old = $("main")?.scrollTop || 0;
   document.documentElement.lang = lang;
-  const menu = ["overview", "settings", "history", "diag", "tools"]
+  const menu = ["overview", "settings", "studio", "history", "diag", "tools"]
     .map((k) =>
       btn(
         t(k),
         k,
         k,
         k === page ? "active" : "",
-        blank() && k !== "overview" && k !== "tools" && k !== "diag",
+        blank() &&
+          k !== "studio" &&
+          k !== "overview" &&
+          k !== "tools" &&
+          k !== "diag",
       ),
     )
     .join("");
@@ -1154,16 +1212,17 @@ function render() {
     picker +
     '<div class="version">' +
     t("official") +
-    '<br>v3.0.0 &nbsp; / &nbsp; Windows</div></footer></aside><main><div class="content"><header><h1>' +
+    '<br>v3.1.0 &nbsp; / &nbsp; Windows</div></footer></aside><main><div class="content"><header><h1>' +
     t(page) +
     '</h1><div class="row">' +
     status +
     btn(t(isDemo() ? "exit" : "refresh"), "scan", isDemo() ? "x" : "refresh") +
     "</div></header>" +
     (model.message ? '<p class="message">' + esc(model.message) + "</p>" : "") +
-    { overview, settings: editor, history, tools, diag }[page]() +
+    { overview, settings: editor, history, tools, diag, studio }[page]() +
     "</div></main>";
   $("main").scrollTop = old;
+  if (page === "studio") repaint();
 }
 function go(name) {
   page = name;
@@ -1218,6 +1277,26 @@ document.addEventListener("click", (ev) => {
   const el = ev.target.closest("button[data-action]");
   if (!el || el.disabled || request) return;
   const [action, arg] = el.dataset.action.split(":");
+  if (action === "studio") {
+    go(action);
+    if (!studioState) send("studioList");
+    return;
+  }
+  if (
+    page === "studio" &&
+    ![
+      "overview",
+      "settings",
+      "history",
+      "tools",
+      "diag",
+      "scan",
+      "demo",
+    ].includes(action)
+  ) {
+    studioAction(action, arg);
+    return;
+  }
   if (["overview", "settings", "history", "tools", "diag"].includes(action))
     return go(action);
   if (["backup", "demo", "scan"].includes(action)) {

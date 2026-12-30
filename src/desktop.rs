@@ -80,9 +80,9 @@ impl Language {
         }
     }
 }
-pub fn choose_face() -> Result<Option<(String, Vec<u8>)>> {
+fn select_file(pattern: &str) -> Result<Option<PathBuf>> {
     let mut path = vec![0u16; 32768];
-    let filter: Vec<u16> = "Connect IQ (*.prg)\0*.prg\0\0".encode_utf16().collect();
+    let filter: Vec<u16> = pattern.encode_utf16().collect();
     let mut dialog = OPENFILENAMEW {
         lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
         lpstrFile: PWSTR(path.as_mut_ptr()),
@@ -96,6 +96,24 @@ pub fn choose_face() -> Result<Option<(String, Vec<u8>)>> {
     }
     let n = path.iter().position(|v| *v == 0).ok_or("invalid")?;
     let file = PathBuf::from(std::ffi::OsString::from_wide(&path[..n]));
+    Ok(Some(file))
+}
+pub fn choose_tool(jar: bool) -> Result<Option<PathBuf>> {
+    let name = if jar { "monkeybrains.jar" } else { "java.exe" };
+    let Some(file) = select_file(&format!("{name}\0{name}\0\0"))? else {
+        return Ok(None);
+    };
+    require(
+        file.file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|s| s.eq_ignore_ascii_case(name)),
+    )?;
+    Ok(Some(file))
+}
+pub fn choose_face() -> Result<Option<(String, Vec<u8>)>> {
+    let Some(file) = select_file("Connect IQ (*.prg)\0*.prg\0\0")? else {
+        return Ok(None);
+    };
     let name = file
         .file_name()
         .and_then(|f| f.to_str())

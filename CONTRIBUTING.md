@@ -18,6 +18,7 @@ The desktop strings in `ui/app.js` use English, Russian and Latvian in that orde
 - `src/vault.rs` handles Windows DPAPI, ZIP archives and saved drafts.
 - `src/profile.rs` validates profiles, calibration and recovery.
 - `src/desktop.rs` handles Windows dialogs and language selection.
+- `src/studio.rs`, `ui/studio.js`, `ui/studio.css` and `face/Studio.mc` implement local design, preview, source generation and optional compilation.
 - `src/tests.rs` exercises simulated devices in isolated temporary folders.
 
 Reproduce problems using generated fixtures and the fake store where possible. Run the [build and self-test](README.md#build-and-test) locally before proposing changes. Never commit device exports or remove model checks to force compatibility.

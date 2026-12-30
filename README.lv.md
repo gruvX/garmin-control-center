@@ -10,7 +10,15 @@ Windows lietotne Garmin pulksteņa iestatījumu apskatei, dublēšanai un rediģ
 
 Pēc instalēšanas lietotnes mapē atver PowerShell un palaid `.\wristquay.exe --demo`. Demonstrācijas režīmā tiek izmantoti parauga dati. Izmaiņas pulkstenī ierakstīt nevar.
 
-**WristQuay 3.0** ir viena Rust programma. USB, FIT, dublējumi un papildu rīki darbojas bez .NET. Saskarni attēlo Microsoft Edge WebView2. Aizver iepriekšējo versiju un izpako jauno atsevišķā mapē. Esošie šifrētie dublējumi ir pieejami ar to pašu Windows kontu. Lasīšana, dublēšana un izmaiņu priekšskatījums ir pārbaudīti arī ar fēnix 9 Pro inReach 51 mm (8.26). Ja nav pieejams pašreizējais uzlādes līmenis, programma parāda pēdējo žurnāla mērījumu ar UTC laiku.
+**WristQuay 3.1** ir viena Rust programma. USB, FIT, dublējumi un papildu rīki darbojas bez .NET. Saskarni attēlo Microsoft Edge WebView2. Aizver iepriekšējo versiju un izpako jauno atsevišķā mapē. Esošie šifrētie dublējumi ir pieejami ar to pašu Windows kontu. Lasīšana, dublēšana un izmaiņu priekšskatījums ir pārbaudīti arī ar fēnix 9 Pro inReach 51 mm (8.26). Ja nav pieejams pašreizējais uzlādes līmenis, programma parāda pēdējo žurnāla mērījumu ar UTC laiku.
+
+## Ciparnīcu studija
+
+Izvēlies **Vector** ar lieliem cipariem, **Duplex** ar stundām virs minūtēm vai **Orbit** ar rādītājiem. Maini krāsu, sekundes, trīs datu laukus un miega režīmu. Priekšskatījumā redzams vietējais laiks un parauga dati. Saglabājot projektu, arī demonstrācijas režīmā, lietotne atjauno Monkey C pirmkodu mapē `%LOCALAPPDATA%\GarminControlCenter\Studio\Projects`. Pirms manuālas rediģēšanas nokopē mapi **Generated**.
+
+Lai izveidotu `.prg`, vajadzīga Java un [Garmin Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) ar pulksteņa profilu. Ja vajadzīgs, norādi `java.exe` un `bin/monkeybrains.jar`. Izvēlies AMOLED profilu, kas atbalsta ciparnīcas un kura platums un augstums ir vienādi, vismaz 360 pikseļi. Pārbaudi ciparnīcu savā ierīcē. No studijas failu var nosūtīt tikai uz fēnix 9 Pro inReach 51 mm pēc apstiprinājuma.
+
+Atsevišķu lokālu parakstīšanas atslēgu aizsargā Windows DPAPI. Kompilēšanas laikā lietotne izveido pagaidu failu ar nešifrētu atslēgu. Nepublicē Studio mapi.
 
 ## Pirmā palaišana
 

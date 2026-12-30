@@ -14,6 +14,7 @@ use std::collections::BTreeMap;
 #[serde(default, deny_unknown_fields)]
 pub struct Action {
     cmd: String,
+    design: Option<crate::studio::Design>,
     edits: Edits,
     language: String,
     mode: u8,
@@ -437,6 +438,8 @@ impl Engine {
     }
     fn perform(&mut self, a: Action) -> Result<Value> {
         match a.cmd.as_str() {
+            "studioList" | "studioSave" | "studioBuild" | "studioJava" | "studioSdk"
+            | "studioFolder" => return crate::studio::command(&a.cmd, a.design),
             "demo" | "scan" => {
                 self.demo = a.cmd == "demo";
                 return self.scan();
@@ -523,6 +526,21 @@ impl Engine {
                 d.stage(s, doc, v, &patch, json!(a.edits))?;
                 v.clear("draft")?;
                 return Ok(sent);
+            }
+            "studioDeploy" => {
+                let design = a.design.ok_or("invalid")?;
+                require(d.original() && design.device == crate::studio::TARGET)?;
+                let (name, b) = design.product()?;
+                if !l.confirm(&format!(
+                    "{}\n{}  ·  {}  ·  {} B",
+                    d.name,
+                    design.name,
+                    name,
+                    b.len()
+                )) {
+                    return Ok(cancel);
+                }
+                d.install(s, doc, v, &name, &b)?;
             }
             "install" => {
                 let Some((name, data)) = choose_face()? else {
@@ -641,6 +659,7 @@ impl Engine {
             for cmd in [
                 "apply",
                 "install",
+                "studioDeploy",
                 "profileApply",
                 "togglePower",
                 "backup",

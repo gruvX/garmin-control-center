@@ -6,6 +6,7 @@ mod fit;
 mod mark;
 mod profile;
 mod store;
+mod studio;
 #[cfg(test)]
 mod tests;
 mod vault;
@@ -87,8 +88,18 @@ fn main() {
         });
     }
     let html = include_str!("../ui/index.html")
-        .replace("/*STYLES*/", include_str!("../ui/style.css"))
-        .replace("/*SCRIPT*/", include_str!("../ui/app.js"));
+        .replace(
+            "/*STYLES*/",
+            concat!(
+                include_str!("../ui/style.css"),
+                "\n",
+                include_str!("../ui/studio.css")
+            ),
+        )
+        .replace(
+            "/*SCRIPT*/",
+            &include_str!("../ui/app.js").replace("/*STUDIO*/", include_str!("../ui/studio.js")),
+        );
     let mut context = WebContext::new(Some(dir.join("WebView")));
     // WebView2 represents the one embedded document as a data URL on Windows.
     // Once loaded, reject every navigation, including links, reloads and popups.

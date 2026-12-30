@@ -45,3 +45,10 @@
 !/src/vault.rs
 !/src/wpd.rs
 !/docs/tools.png
+!/src/studio.rs
+!/face/
+/face/*
+!/face/Studio.mc
+!/ui/studio.js
+!/ui/studio.css
+!/docs/studio.png

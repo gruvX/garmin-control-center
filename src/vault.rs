@@ -74,7 +74,7 @@ pub fn read(p: &Path) -> Result<Vec<u8>> {
     let data = fs::read(p).map_err(|_| "vault")?;
     protect(&data, false)
 }
-fn save(p: &Path, data: &[u8], replace: bool) -> Result<()> {
+pub(crate) fn save(p: &Path, data: &[u8], replace: bool) -> Result<()> {
     let parent = p.parent().ok_or("vault")?;
     fs::create_dir_all(parent).map_err(|_| "vault")?;
     let tmp = p.with_extension(format!("{}.{}.tmp", std::process::id(), stamp()));

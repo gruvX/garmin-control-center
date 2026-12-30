@@ -1,5 +1,5 @@
 <h1 align="center">WristQuay</h1>
-<p align="center"><strong>Inspect your Garmin watch over USB. Back up its settings. Review every change.</strong></p>
+<p align="center"><strong>Design a watch face. Back up your Garmin. Review settings before sending them over USB.</strong></p>
 <p align="center">
   <a href="https://github.com/gruvX/garmin-control-center/releases/latest"><strong>Download for Windows x64</strong></a> ·
   <a href="README.ru.md">Русский</a> ·
@@ -12,7 +12,7 @@
 
 *Demo mode uses synthetic data. The titanium watch is an original illustration.*
 
-**Version 3.0 runs as a single Rust executable on Windows x64.** No .NET installation or companion process is required for watch access. Connect one watch via **MTP or a removable USB drive** to see which settings it exposes. Work locally in English, Russian or Latvian without a Garmin account. The app starts in your Windows display language.
+**Version 3.1 runs as a single Rust executable on Windows x64.** No .NET installation or companion process is required for watch access. Connect one watch via **MTP or a removable USB drive** to see which settings it exposes. Work locally in English, Russian or Latvian without a Garmin account. The app starts in your Windows display language.
 
 > [!TIP]
 > **Try it without a watch.** Extract the whole release ZIP, open PowerShell in that folder and run `.\wristquay.exe --demo`. Select **Edit settings → Units → Imperial → Review changes** to see each original value and the proposed replacement. Watch transfers are disabled in demo mode.
@@ -20,10 +20,23 @@
 > [!IMPORTANT]
 > Device writes are experimental. Tests include simulated devices and a read-only hardware check on a fēnix 9 Pro inReach 51 mm running 8.26. A successful USB transfer does not guarantee that the firmware will import a setting. Check the result on the watch.
 
+## Face Studio
+
+![Vector with an editable seconds ring and three data fields](docs/studio.png)
+
+Open **Face Studio** even without a watch. Try **Vector** for large digits, **Duplex** for stacked time or **Orbit** for analog hands. Switch between the active and Always On previews. The preview uses local time and example metrics. Fonts, screen brightness and available data vary by watch.
+
+1. Choose a layout, accent, seconds indicator and up to three metrics. The data tab also controls date order, time format and the sleep display. Use **Duplicate** to keep a second version.
+2. **Save** creates a local project and regenerates its Monkey C source in `%LOCALAPPDATA%\GarminControlCenter\Studio\Projects`. Copy the **Generated** directory elsewhere before editing source by hand. Demo mode can save and compile real local projects.
+3. To **Build .prg**, install Java and the [Garmin Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) with a compatible device profile. Select the target on the Build tab. If automatic detection fails, select `java.exe` and the SDK's `bin/monkeybrains.jar`. The app itself needs neither Java nor the SDK for editing. A build also saves the project.
+4. Open **Project folder** for the program and local compiler log. The picker offers installed AMOLED watch-face profiles with equal width and height of at least 360 pixels. Compile and test for the exact target. Direct Studio transfer is limited to the fēnix 9 Pro inReach 51 mm and requires a matching, unchanged build and confirmation. Other targets require manual deployment.
+
+The first build creates a separate local signing key protected by Windows DPAPI. The compiler receives a temporary unencrypted key file during compilation. Keep the Studio folder private. No store upload or developer credentials are required by WristQuay. Compiling a file does not prove that it runs on a watch.
+
 ## First connection
 
 1. Use Windows x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). If the runtime is already present, skip installation.
-2. Download **WristQuay-3.0.0-win-x64.zip** from [Releases](https://github.com/gruvX/garmin-control-center/releases/latest), check its SHA-256 against **SHA256SUMS.txt** and extract it to a new folder. Close older versions. The app is unsigned.
+2. Download **WristQuay-3.1.0-win-x64.zip** from [Releases](https://github.com/gruvX/garmin-control-center/releases/latest), check its SHA-256 against **SHA256SUMS.txt** and extract it to a new folder. Close older versions. The app is unsigned.
 3. Finish any Garmin Express updates. Close other software using the watch. Connect a data-capable USB cable and select file transfer / MTP or USB mass storage if offered. Connect only one Garmin at a time. A mounted Garmin removable volume takes priority over MTP.
 4. Launch `.\wristquay.exe`. Select **Refresh**, then **Back up**. Keep the original values and the backup until you have checked the result.
 5. Under **Settings**, try one reversible change, such as the date format. Choose **Review changes**. This builds and validates the draft in memory.
@@ -109,8 +122,8 @@ Use Windows x64, stable Rust with the MSVC toolchain, Visual Studio C++ Build To
 .\target\release\wristquay.exe --demo
 ```
 
-The build script tests the FIT parser, device identification, local encryption, import queue, profile recovery and calibration using synthetic fixtures. It builds the Rust application from locked dependencies and checks that the executable has no CLR header. The self-test covers all three languages. `-CheckUI` exercises the review dialog in a hidden WebView2 window. Omit it on a runner without a desktop. No watch is required.
+The build script tests the FIT parser, device identification, local encryption, import queue, profile recovery and calibration using synthetic fixtures. It builds the Rust application from locked dependencies and checks that the executable has no CLR header. The self-test covers all three languages. `-CheckUI` exercises the review dialog and Face Studio in a hidden WebView2 window. Omit it on a runner without a desktop. No watch is required.
 
 [Contributing](CONTRIBUTING.md) · [Component notices](THIRD-PARTY-NOTICES.md) · [Rust dependency licenses](RUST-NOTICES.txt)
 
-WristQuay is an independent utility. Garmin does not sponsor or endorse this project. Product names identify compatible devices and belong to their respective owners. The package includes no Garmin SDK, firmware, maps, signing materials or watch faces. Third-party licenses cover the named components only.
+WristQuay is an independent utility. Garmin does not sponsor or endorse this project. Product names identify compatible devices and belong to their respective owners. The package includes no Garmin SDK, firmware, maps, signing materials or precompiled watch faces. Third-party licenses cover the named components only.
