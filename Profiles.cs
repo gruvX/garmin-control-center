@@ -25,7 +25,7 @@ record UsageSample(string Time, Dictionary<string, string> Items)
     public string Value(int n)
     {
         string v = Items.GetValueOrDefault(Keys[n], "—");
-        return v switch { "Ultra low" => "Минимальная", "Low" => "Низкая", "Medium" => "Средняя", "High" => "Высокая", "After Sunset" => "После заката", "OFF" => "Выкл.", "ON" => "Вкл.", _ => v.Split(" (")[0].Replace("d:", " д. ") };
+        return v switch { "Ultra low" => L.Get("Минимальная"), "Low" => L.Get("Низкая"), "Medium" => L.Get("Средняя"), "High" => L.Get("Высокая"), "After Sunset" => L.Get("После заката"), "OFF" => L.Get("Выкл."), "ON" => L.Get("Вкл."), _ => v.Split(" (")[0].Replace("d:", L.Get(" д. ")) };
     }
 }
 record FieldPoint(int Index, int Value);
@@ -35,7 +35,7 @@ record ProfileDraft(uint Unit, string Version, string Source, Dictionary<string,
 record FocusReceipt(uint Unit, string Version, Dictionary<string, int> Delta, string Backup, string Previous, string Expected, bool Removed = false);
 record ProfileRule(string Path, string Label, int[] Codes, string[] Names, bool Experimental = true)
 {
-    public string Text(int n) => Array.IndexOf(Codes, n) is int i && i >= 0 ? Names[i] : "Значение " + n;
+    public string Text(int n) => Array.IndexOf(Codes, n) is int i && i >= 0 ? L.Get(Names[i]) : L.Get("Значение ") + n;
 }
 record LearnStart(ProfileState Baseline, string Label, string Section, string Before, string After);
 record FocusResult(string Message, bool Accepted, string Backup);
@@ -44,14 +44,14 @@ record PowerProof(uint Unit, string Version, byte[] Before, byte[] During, byte[
 {
     public (int, int) Key()
     {
-        if (!Before.SequenceEqual(After) || new Settings(Before).Unit != Unit || Version != "8.26")
-            throw new DeviceError("После отключения энергосбережения файл не вернулся в исходное состояние.");
+        if (!Before.SequenceEqual(After) || new Settings(Before).Unit != Unit || (Version == "—" || string.IsNullOrWhiteSpace(Version)))
+            throw new DeviceError(L.Get("После отключения энергосбережения файл не вернулся в исходное состояние."));
         return new Settings(Before).IsolateSwitch(new Settings(During));
     }
     public static PowerProof Find(Live l)
     {
         var proof = Vault.Get<PowerProof>("power-proof");
-        if (proof == null || l.Device.Unit != proof.Unit || l.Device.Version != proof.Version) throw new DeviceError("Нет проверенной привязки энергосбережения для этих часов.");
+        if (!l.Device.Writable || !l.Device.Import || proof == null || l.Device.Unit != proof.Unit || l.Device.Version != proof.Version) throw new DeviceError(L.Get("Нет проверенной привязки энергосбережения для этих часов."));
         return proof;
     }
 }
@@ -63,7 +63,7 @@ sealed class FocusData
     public readonly Dictionary<string, FieldPoint> Fields = new();
     public readonly int Version, Apps;
     readonly record struct Token(int Id, int Kind, int Start, int End, ulong Value);
-    static void Check(bool ok) { if (!ok) throw new InvalidDataException("Профиль имеет другую структуру. Запись отключена."); }
+    static void Check(bool ok) { if (!ok) throw new InvalidDataException(L.Get("Профиль имеет другую структуру. Запись отключена.")); }
     ulong Var(ref int i, int end)
     {
         ulong x = 0;
@@ -71,7 +71,7 @@ sealed class FocusData
         {
             Check(i < end); var b = Raw[i++]; Check(j < 9 || b < 2); x |= (ulong)(b & 127) << (j * 7); if (b < 128) return x;
         }
-        throw new InvalidDataException("Некорректный профиль.");
+        throw new InvalidDataException(L.Get("Некорректный профиль."));
     }
     List<Token> Decode(int start, int end)
     {
@@ -138,18 +138,18 @@ sealed class FocusData
         var a = new FocusData(before.Bytes); var b = new FocusData(now.Bytes);
         var keys = a.Fields.Keys.Union(b.Fields.Keys).Where(k => a.Get(k) != b.Get(k)).ToArray();
         if (keys.Length != 1 || !keys[0].StartsWith(learn.Section) || a.Get(keys[0]) < 0 || b.Get(keys[0]) < 0)
-            throw new DeviceError($"В профилях изменено полей: {keys.Length}. Для привязки нужно ровно одно изменение в выбранной группе.");
+            throw new DeviceError(L.F("В профилях изменено полей: {0}. Для привязки нужно ровно одно изменение в выбранной группе.", keys.Length));
         var key = keys[0]; var x = a.Get(key); var y = b.Get(key);
-        if (learn.Section.EndsWith(".1.") && !key.EndsWith(".1") && !key.EndsWith(".6")) throw new DeviceError("Это не переключатель уведомлений.");
+        if (learn.Section.EndsWith(".1.") && !key.EndsWith(".1") && !key.EndsWith(".6")) throw new DeviceError(L.Get("Это не переключатель уведомлений."));
         if (learn.Label == Topics[0] && (!key.EndsWith(".3") || Bright.ElementAtOrDefault(x) != learn.Before || Bright.ElementAtOrDefault(y) != learn.After))
-            throw new DeviceError("Значения яркости не совпали с выбранными.");
+            throw new DeviceError(L.Get("Значения яркости не совпали с выбранными."));
         if (learn.Label == Topics[1] || learn.Label == Topics[9])
         {
             if (x + " с" != learn.Before || y + " с" != learn.After) throw new DeviceError("Значения тайм-аута не совпали.");
         }
         else if (learn.Label != Topics[0] && (x > 1 || y > 1 || Toggle[x] != learn.Before || Toggle[y] != learn.After))
-            throw new DeviceError("Значения переключателя не совпали с выбранными.");
-        if (key.EndsWith(".5.3") && learn.Label != Topics[0] || key.EndsWith(".5.10") && learn.Label != Topics[1]) throw new DeviceError("Поле уже используется.");
+            throw new DeviceError(L.Get("Значения переключателя не совпали с выбранными."));
+        if (key.EndsWith(".5.3") && learn.Label != Topics[0] || key.EndsWith(".5.10") && learn.Label != Topics[1]) throw new DeviceError(L.Get("Поле уже используется."));
         return new(learn.Label, key, x, y, learn.Before, learn.After);
     }
     public List<ProfileRule> Rules(int mode, IEnumerable<FocusLink> learned)
@@ -233,23 +233,23 @@ static class FocusTransfer
     {
         var (meta, fit) = Usb.Identity(store);
         if (!meta.Advanced || meta != l.Device || meta.Unit != basis.Unit || meta.Version != basis.Version || basis.Version != "8.26" || !l.Data.Raw.SequenceEqual(fit.Raw)
-            || !store.Read(Name).SequenceEqual(basis.Bytes)) throw new DeviceError("Профиль изменился. Обнови данные и сверь черновик.");
-        if (!SafeQueue(store) || Vault.Get<Pending>("pending") != null) throw new DeviceError("Дождись завершения импорта Garmin.");
+            || !store.Read(Name).SequenceEqual(basis.Bytes)) throw new DeviceError(L.Get("Профиль изменился. Обнови данные и сверь черновик."));
+        if (!SafeQueue(store) || Vault.Get<Pending>("pending") != null) throw new DeviceError(L.Get("Дождись завершения импорта Garmin."));
     }
     public static FocusReceipt Send(IStore store, Live live, ProfileState basis, Dictionary<string, int> delta)
     {
-        if (Vault.Get<FocusReceipt>("focus-sent") != null) throw new DeviceError("Нужно проверить предыдущую передачу.");
+        if (Vault.Get<FocusReceipt>("focus-sent") != null) throw new DeviceError(L.Get("Нужно проверить предыдущую передачу."));
         Check(store, live, basis);
-        if (store.Exists(Old) || store.Exists(Tmp)) throw new DeviceError("Найдены файлы незавершённой операции. Открой восстановление.");
+        if (store.Exists(Old) || store.Exists(Tmp)) throw new DeviceError(L.Get("Найдены файлы незавершённой операции. Открой восстановление."));
         var updated = new FocusData(basis.Bytes).Patch(delta, Rules(basis));
         var backup = Vault.Write(new() { { Usb.FileName, live.Data.Raw }, { Name, basis.Bytes } });
-        if (!SnapshotOf(backup, basis.Version)!.Bytes.SequenceEqual(basis.Bytes)) throw new IOException("Ошибка проверки копии.");
+        if (!SnapshotOf(backup, basis.Version)!.Bytes.SequenceEqual(basis.Bytes)) throw new IOException(L.Get("Ошибка проверки копии."));
         var mark = new FocusReceipt(basis.Unit, basis.Version, delta, backup.Path, Vault.Hash(basis.Bytes), Vault.Hash(updated));
         Vault.Set("focus-sent", mark);
         try
         {
             store.Upload(Tmp, updated);
-            if (!store.Read(Tmp).SequenceEqual(updated)) throw new DeviceError("Передача прервана до замены. Исходный профиль не менялся.");
+            if (!store.Read(Tmp).SequenceEqual(updated)) throw new DeviceError(L.Get("Передача прервана до замены. Исходный профиль не менялся."));
             Check(store, live, basis);
             store.Rename(Name, Path.GetFileName(Old));
             if (!store.Read(Old).SequenceEqual(basis.Bytes) || store.Exists(Name)) throw new IOException();
@@ -266,18 +266,18 @@ static class FocusTransfer
     public static void Recover(IStore s, FocusReceipt r)
     {
         var (dev, _) = Usb.Identity(s);
-        if (!dev.Advanced || dev.Unit != r.Unit || dev.Version != r.Version) throw new DeviceError("Другая модель или прошивка. Восстановление остановлено.");
+        if (!dev.Advanced || dev.Unit != r.Unit || dev.Version != r.Version) throw new DeviceError(L.Get("Другая модель или прошивка. Восстановление остановлено."));
         var saved = SnapshotOf(Vault.Read(r.Backup), r.Version)!;
-        if (saved.Unit != dev.Unit || Vault.Hash(saved.Bytes) != r.Previous) throw new DeviceError("Не совпала резервная копия.");
+        if (saved.Unit != dev.Unit || Vault.Hash(saved.Bytes) != r.Previous) throw new DeviceError(L.Get("Не совпала резервная копия."));
         bool Match(string path, string hash) => s.Exists(path) && Vault.Hash(s.Read(path)) == hash;
-        if (s.Exists(Old) && !Match(Old, r.Previous)) throw new DeviceError("Промежуточный файл изменился. Ничего не удалено.");
+        if (s.Exists(Old) && !Match(Old, r.Previous)) throw new DeviceError(L.Get("Промежуточный файл изменился. Ничего не удалено."));
         if (Match(Old, r.Previous))
         {
             if (Match(Name, r.Expected) && !s.Exists(Tmp)) s.Rename(Name, Path.GetFileName(Tmp));
             if (!s.Exists(Name)) s.Rename(Old, Path.GetFileName(Name));
         }
         if (!s.Exists(Name)) s.Upload(Name, saved.Bytes);
-        if (!Match(Name, r.Previous)) throw new DeviceError("Профиль на часах изменился. Автоматический откат остановлен.");
+        if (!Match(Name, r.Previous)) throw new DeviceError(L.Get("Профиль на часах изменился. Автоматический откат остановлен."));
         if (Match(Tmp, r.Expected)) s.Remove(Tmp);
         else if (s.Exists(Tmp))
         {
@@ -290,10 +290,10 @@ static class FocusTransfer
     }
     public static FocusResult Verify(FocusReceipt sent, ProfileState actual)
     {
-        if (actual.Unit != sent.Unit || actual.Version != sent.Version || !sent.Removed) throw new DeviceError("Нужно переподключение исходных часов.");
+        if (actual.Unit != sent.Unit || actual.Version != sent.Version || !sent.Removed) throw new DeviceError(L.Get("Нужно переподключение исходных часов."));
         var data = new FocusData(actual.Bytes);
         int matched = sent.Delta.Count(p => data.Get(p.Key) == p.Value);
         bool exact = Vault.Hash(actual.Bytes) == sent.Expected;
-        return new($"После переподключения совпало полей: {matched} из {sent.Delta.Count}. " + (exact ? "Файл совпадает целиком." : "Содержимое файла изменилось.") + " Проверь поведение экрана и оповещений.", matched == sent.Delta.Count, sent.Backup);
+        return new(L.F("После переподключения совпало полей: {0} из {1}. ", matched, sent.Delta.Count) + (exact ? L.Get("Файл совпадает целиком.") : L.Get("Содержимое файла изменилось.")) + L.Get(" Проверь поведение экрана и оповещений."), matched == sent.Delta.Count, sent.Backup);
     }
 }

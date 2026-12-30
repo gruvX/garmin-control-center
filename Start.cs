@@ -16,10 +16,11 @@ static class Start
             try { Test.Run(args.Contains("--preview")); return 0; }
             catch (Exception e) { Console.Error.WriteLine(e); return 1; }
         }
+        L.Init();
         using var guard = new Mutex(true, @"Local\GarminControlCenter.Personal", out bool single);
-        if (!single) { MessageBox.Show("Garmin Control Center уже запущен. Открой окно на панели задач."); return 0; }
+        if (!single) { MessageBox.Show(L.Get("Garmin Control Center уже запущен. Открой окно на панели задач.")); return 0; }
         var app = new Application();
-        app.DispatcherUnhandledException += (s, e) => { e.Handled = true; MessageBox.Show("Операция прервана. " + (e.Exception is DeviceError or InvalidDataException ? e.Exception.Message : "Обнови данные и проверь доступ к устройству."), "Garmin Control Center"); };
+        app.DispatcherUnhandledException += (s, e) => { e.Handled = true; MessageBox.Show(L.Get("Операция прервана. ") + (e.Exception is DeviceError or InvalidDataException ? e.Exception.Message : L.Get("Обнови данные и проверь доступ к устройству.")), "Garmin Control Center"); };
         Vault.Resume();
         return app.Run(new Center());
     }
@@ -44,10 +45,10 @@ sealed class Fake : IStore
 static class Test
 {
     // A small synthetic FIT file. No watch, SDK, account or data export required.
-    static byte[] Fixture()
+    static byte[] Fixture(IEnumerable<Option>? fields = null)
     {
         var data = new List<byte> { 64, 0, 0, 0, 0, 2, 0, 1, 0, 3, 4, 140, 0, 2, 57, 48, 0, 0 };
-        foreach (var row in Settings.Schema.GroupBy(o => o.M))
+        foreach (var row in (fields ?? Settings.Schema).GroupBy(o => o.M))
         {
             data.AddRange([64, 0, 0, (byte)row.Key, 0, (byte)row.Count()]);
             foreach (var o in row) data.AddRange([(byte)o.F, (byte)(o.Time ? 4 : 1), (byte)(o.Time ? 134 : 0)]);
@@ -96,7 +97,26 @@ static class Test
         var d = Descriptor.Parse(xml); var s = backup.Data;
         Assert(d.Unit == s.Unit && d.Import);
         var edits = Settings.Schema.Where(s.Editable).ToDictionary(o => o.Key, o => o.Time ? (s.Values[o.Key] + 60) % 86400 : 1 - s.Values[o.Key]);
-        Assert(edits.Count == 13);
+        Assert(edits.Count == 27);
+        L.Test();
+        var units = new Dictionary<string, int> { { "depth", 0 }, { "time", 0 } };
+        s.SetUnits(units, 1);
+        Assert(units.Count == 8 && units["depth"] == 0 && units["time"] == 0);
+        s.SetUnits(units, 0);
+        Assert(units.Count == 2 && units["depth"] == 0);
+        var partial = new Settings(Fixture(Settings.Schema.Where(o => o.Key is "time" or "sleep" or "distance")));
+        Assert(!partial.Editable(Settings.For("sleep")) && partial.Editable(Settings.For("time")));
+        var partialDraft = new Dictionary<string, int>();
+        partial.SetUnits(partialDraft, 1);
+        Assert(partialDraft.Count == 1 && partialDraft["distance"] == 1);
+        Reject(() => partial.Patch(new Dictionary<string, int> { { "wake", 3600 } }));
+        foreach (var field in Settings.Schema.Where(s.Editable).Where(o => !o.Time))
+        {
+            for (int i = 0; i < field.Values.Length; i++)
+                if (i != s.Values[field.Key])
+                    Assert(new Settings(s.Patch(new Dictionary<string, int> { { field.Key, i } })).Values[field.Key] == i);
+            Reject(() => s.Patch(new Dictionary<string, int> { { field.Key, field.Values.Length } }));
+        }
         Console.WriteLine($"Snapshot {backup.Count} entries / {backup.Good} valid of {backup.Profiles} profiles. FIT {s.Messages} messages, {s.Values.Count} fields, {edits.Count} editable.");
         foreach (var x in edits)
         {
@@ -175,7 +195,7 @@ static class Test
             var watch = Descriptor.Parse(Metadata(name));
             Assert(watch.Name == name && watch.Writable && !watch.Advanced && !watch.Original);
             Assert(watch.Import && !Descriptor.Parse(Metadata(name, false)).Import);
-            Assert(Settings.Schema.Count(o => watch.Allows(o.Key)) == 8 && !watch.Allows("depth"));
+            Assert(Settings.Schema.Count(o => watch.Allows(o.Key)) == 26 && !watch.Allows("depth"));
         }
         Assert(!Descriptor.Parse(Metadata("Edge 540")).Writable && !Descriptor.IsCandidate("Phone"));
         var testRoot = Path.Combine(Vault.Home, "simulated", "GARMIN");
@@ -191,7 +211,8 @@ static class Test
         disk.Upload(Usb.FileName, s.Raw);
         var readOnly = device.Scan();
         Assert(!readOnly.Clean && readOnly.Profile == null && !readOnly.AppsAvailable);
-        var basic = new Dictionary<string, int> { { "time", edits["time"] } };
+        var basic = edits.Where(kv => readOnly.Device.Allows(kv.Key)).ToDictionary();
+        Assert(basic.Count == 26);
         Reject(() => Usb.Apply(device, readOnly, basic));
         Directory.CreateDirectory(Path.Combine(testRoot, "NewFiles"));
         var secondary = device.Scan();
@@ -200,6 +221,7 @@ static class Test
         Reject(() => Usb.Apply(device, secondary, new() { { "depth", 0 } }));
         Reject(() => Usb.Apply(device, secondary, new() { { "power", 1 } }));
         disk.Upload(FocusData.FileName, original.Bytes);
+        Assert(device.Scan().Profile != null && !device.Scan().Device.Advanced);
         Reject(() => FocusTransfer.Send(device, secondary with { Profile = original }, original, chosen));
         Assert(disk.Read(FocusData.FileName).SequenceEqual(original.Bytes));
         disk.Remove("GarminDevice.xml");
@@ -209,13 +231,28 @@ static class Test
         disk.Remove("GarminDevice.xml");
         disk.Upload("GarminDevice.xml", Metadata(testName));
         Usb.Apply(device, secondary, basic);
-        Assert(new Settings(device.Read(Usb.New)).Values["time"] == basic["time"]);
+        var roundTrip = new Settings(device.Read(Usb.New));
+        Assert(basic.All(pair => roundTrip.Values[pair.Key] == pair.Value));
+        Assert(roundTrip.Values["depth"] == s.Values["depth"]);
         Assert(device.Read(Usb.FileName).SequenceEqual(s.Raw));
         Vault.Set("pending", null);
         disk.Remove("GarminDevice.xml");
         disk.Upload("GarminDevice.xml", Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(xml).Replace("12345", "12346")));
         try { device.Scan(); throw new Exception("Mismatched ID accepted."); }
         catch (LimitedDevice) { }
+        // A synthetic, previously unknown device flag must survive a full off/on/off cycle.
+        var marker = new Option(2, 197, "fixture", "flag", ["0", "1"]);
+        var before = Fixture(Settings.Schema.Append(marker));
+        var on = Fixture(Settings.Schema.Append(marker with { Key = "activity" }));
+        var power = new PowerProof(12345, "12.34", before, on, before);
+        Assert(new Settings(before).PatchEnergy(power, 1).SequenceEqual(on));
+        Reject(() => (power with { After = on }).Key());
+        Reject(() => (power with { Unit = 12346 }).Key());
+        Reject(() => (power with { During = before }).Key());
+        Vault.Set("power-proof", power);
+        Reject(() => PowerProof.Find(secondary));
+        Vault.Set("power-proof", null);
+        Console.WriteLine("OK battery-saver round trip and rejection of changed firmware and ambiguous state.");
         var originalHome = Vault.Home;
         var originalBase = Vault.Base;
         try
@@ -228,10 +265,21 @@ static class Test
         }
         finally { Vault.Home = originalHome; Vault.Base = originalBase; }
         Console.WriteLine("OK 13 synthetic model names, missing FIT, removable storage, blocked writes, ID mismatch and separate device drafts.");
-        if (preview)
+        var app = new Application();
+        Vault.Base = Path.Combine(originalHome, "language-test");
+        foreach (var language in new[] { "ru", "lv", "en" })
         {
-            var app = new Application();
-            new Center().PreviewPages(fakeLive with { Free = 12.5, Total = 32, Battery = 80 }, secondary);
+            L.Save(language);
+            L.Use("auto");
+            L.Init();
+            Assert(L.Active == language && L.Choice == language);
+            var legend = FocusData.Learn(learn, alt);
+            Assert(legend.Path == "1.5.3" && data.Rules(1, [legend]).Any(r => r.Label == FocusData.Topics[0]));
+            Assert(s.Patch(edits).SequenceEqual(ready.Raw));
+            var sample = new Center();
+            sample.CheckPages(fakeLive, secondary with { Profile = original });
+            if (!preview || language == "ru") continue;
+            sample.PreviewPages(fakeLive with { Free = 12.5, Total = 32, Battery = 80 }, secondary);
         }
     }
 }

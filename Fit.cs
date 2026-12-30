@@ -5,15 +5,18 @@ using System.Xml.Linq;
 using System.Globalization;
 namespace Control;
 
-record Option(int M, int F, string Key, string Name, string[] Values, string Group = "Формат", bool Edit = true, bool Time = false)
+record Option(int M, int F, string Key, string SourceName, string[] Values, string SourceGroup = "Формат", bool Edit = true, bool Time = false)
 {
-    internal string Show(int v) => Time ? $"{v / 3600:00}:{v / 60 % 60:00}" : v >= 0 && v < Values.Length ? Values[v] : $"Код {v}";
+    internal string Name => L.Get(SourceName);
+    internal string Group => L.Get(SourceGroup);
+    internal string Show(int v) => Time ? $"{v / 3600:00}:{v / 60 % 60:00}" : v >= 0 && v < Values.Length ? L.Get(Values[v]) : L.F("Код {0}", v);
     internal bool Accept(int v) => Time ? v >= 0 && v < 86400 && v % 60 == 0 : v >= 0 && v < Values.Length;
 }
 sealed class Settings
 {
+    // Garmin FIT profile 21.225. Only fields actually present with a known type and value are eligible.
     public static readonly Option[] Schema = [
-        new(2,4,"time","Время",["12 часов","24 часа"]),
+        new(2,4,"time","Время",["12 часов","24 часа","Военный формат","Время с секундами (12 ч)","Время с секундами (24 ч)","UTC"]),
         new(2,47,"date","Дата",["День / месяц","Месяц / день"]),
         new(2,56,"wrist","Запястье",["Правое","Левое"]),
         new(2,46,"move","Напоминание о движении",["Выкл.","Вкл."]),
@@ -26,11 +29,23 @@ sealed class Settings
         new(3,30,"height","Рост",["Сантиметры","Дюймы"],"Единицы"),
         new(3,29,"sleep","Отход ко сну",[],"Базовый профиль сна",true,true),
         new(3,28,"wake","Пробуждение",[],"Базовый профиль сна",true,true),
-        new(2,12,"backlight","Подсветка",["Выкл.","Вручную","Кнопки и сообщения","Автояркость"],"Диагностика",false),
-        new(2,36,"activity","Отслеживание активности",["Выкл.","Вкл."],"Диагностика",false),
+        new(3,12,"heartUnits","Пульс",["уд/мин","% от максимума","% от резерва"],"Единицы"),
+        new(3,16,"powerUnits","Мощность",["Ватты","% от FTP"],"Единицы"),
+        new(2,12,"backlight","Подсветка",["Выкл.","Вручную","Кнопки и сообщения","Автояркость","Смарт-уведомления","Кнопки и сообщения ночью","Кнопки, сообщения и оповещения"],"Экран и касания"),
+        new(2,55,"orientation","Ориентация экрана",["Авто","Книжная","Альбомная","Книжная, перевёрнутая","Альбомная, перевёрнутая"],"Экран и касания"),
+        new(2,95,"notificationOrientation","Ориентация уведомлений",["Авто","Книжная","Альбомная","Книжная, перевёрнутая","Альбомная, перевёрнутая"],"Экран и касания"),
+        new(2,134,"tap","Касания",["Выкл.","Вкл.","Авто"],"Экран и касания"),
+        new(2,174,"sensitivity","Чувствительность к касаниям",["Высокая","Средняя","Низкая"],"Экран и касания"),
+        new(2,89,"sync","Частота синхронизации",["Никогда","Иногда","Часто","Раз в день","Удалённо"],"Синхронизация"),
+        new(127,5,"weather","Погода",["Выкл.","Вкл."],"Синхронизация"),
+        new(127,8,"courses","Загрузка маршрутов",["Выкл.","Вкл."],"Синхронизация"),
+        new(127,9,"workouts","Загрузка тренировок",["Выкл.","Вкл."],"Синхронизация"),
+        new(127,10,"ephemeris","Обновление данных спутников",["Выкл.","Вкл."],"Синхронизация"),
+        new(127,6,"weatherAlerts","Предупреждения о погоде",["Выкл.","Вкл."],"Диагностика",false),
+        new(2,36,"activity","Отслеживание активности",["Выкл.","Вкл."],"Активность"),
         new(188,0,"hr","Оптический пульсометр",["Выкл.","Вкл.","Авто"],"Диагностика",false),
         new(127,1,"bluetooth","Bluetooth LE",["Выкл.","Вкл."],"Диагностика",false),
-        new(4,2,"hrv","Запись HRV в занятиях",["Выкл.","Вкл."],"Диагностика",false),
+        new(4,2,"hrv","Запись HRV в занятиях",["Выкл.","Вкл."],"Активность"),
         new(2,80,"threshold","Автоопределение порога",["Выкл.","Вкл."],"Диагностика",false),
         new(127,12,"group","GroupTrack",["Выкл.","Вкл."],"Диагностика",false)
     ];
@@ -40,12 +55,23 @@ sealed class Settings
     public int Messages { get; }
     public bool Russian { get; }
     public Dictionary<string, int> Values { get; } = new();
-    public string Show(string k) => Values.TryGetValue(k, out int n) ? For(k).Show(n) : "Нет данных";
-    public bool Editable(Option o) => o.Edit && Values.TryGetValue(o.Key, out var n) && o.Accept(n);
+    public string Show(string k) => Values.TryGetValue(k, out int n) ? For(k).Show(n) : L.Get("Нет данных");
+    public bool Editable(Option o) => o.Edit && Values.TryGetValue(o.Key, out var n) && o.Accept(n)
+        && (!o.Time || (Values.TryGetValue("sleep", out var sleep) && Values.TryGetValue("wake", out var wake) && sleep % 60 == 0 && wake % 60 == 0));
+    public void SetUnits(Dictionary<string, int> draft, int system)
+    {
+        if (system is not (0 or 1)) throw new ArgumentOutOfRangeException(nameof(system));
+        foreach (var key in new[] { "distance", "speed", "elev", "temperature", "weight", "height" })
+        {
+            if (!Editable(For(key))) continue;
+            if (Values[key] == system) draft.Remove(key);
+            else draft[key] = system;
+        }
+    }
     record Field(int Offset, int Size, byte BaseType, bool Big);
     record Definition(int Id, bool Big, List<(int num, int size, byte type)> Parts, int Extra);
     readonly Dictionary<(int, int), List<Field>> index = new();
-    static void Check(bool ok) { if (!ok) throw new InvalidDataException("Структура или контрольная сумма FIT не прошла проверку."); }
+    static void Check(bool ok) { if (!ok) throw new InvalidDataException(L.Get("Структура или контрольная сумма FIT не прошла проверку.")); }
     public static ushort Crc(ReadOnlySpan<byte> buf)
     {
         ushort c = 0;
@@ -110,11 +136,11 @@ sealed class Settings
     // round-trip in the same watch. No access to dive, alarms or user data.
     public (int Message, int Field) IsolateSwitch(Settings next)
     {
-        const string fail = "Нет единственного изменения выключателя в настройках устройства. Привязка не создана.";
+        var fail = L.Get("Нет единственного изменения выключателя в настройках устройства. Привязка не создана.");
         if (next.Unit != Unit || Raw.Length != next.Raw.Length) throw new DeviceError(fail);
         var changed = Enumerable.Range(0, Raw.Length - 2).Where(i => Raw[i] != next.Raw[i]).ToArray();
         if (changed.Length != 1 || Raw[changed[0]] != 0 || next.Raw[changed[0]] != 1) throw new DeviceError(fail);
-        var found = index.Where(p => p.Key.Item1 is 2 or 415 && p.Value.Count == 1 && p.Value[0] is { Size: 1, BaseType: 0 } x && x.Offset == changed[0]).ToList();
+        var found = index.Where(p => p.Key.Item1 is 2 or 415 && !(p.Key.Item1 == 2 && p.Key.Item2 == 86) && p.Value.Count == 1 && p.Value[0] is { Size: 1, BaseType: 0 } x && x.Offset == changed[0]).ToList();
         if (found.Count != 1 || Schema.Any(o => (o.M, o.F) == found[0].Key)) throw new DeviceError(fail);
         return found[0].Key;
     }
@@ -122,22 +148,22 @@ sealed class Settings
     {
         var (m, f) = link.Key();
         if (Unit != link.Unit || !index.TryGetValue((m, f), out var fields) || fields.Count != 1 || fields[0] is not { Size: 1, BaseType: 0 } x || Raw[x.Offset] > 1)
-            throw new DeviceError("Формат энергосбережения изменился.");
+            throw new DeviceError(L.Get("Формат энергосбережения изменился."));
         return Raw[x.Offset];
     }
     public byte[] PatchEnergy(PowerProof proof, int next)
     {
-        if (EnergyValue(proof) == next || next is not (0 or 1)) throw new DeviceError("Проверь значение энергосбережения.");
+        if (EnergyValue(proof) == next || next is not (0 or 1)) throw new DeviceError(L.Get("Проверь значение энергосбережения."));
         var copy = (byte[])Raw.Clone();
         var key = proof.Key();
         copy[index[key].Single().Offset] = (byte)next;
         BinaryPrimitives.WriteUInt16LittleEndian(copy.AsSpan(copy.Length - 2), Crc(copy.AsSpan(0, copy.Length - 2)));
-        if (new Settings(copy).EnergyValue(proof) != next) throw new DeviceError("Проверка настройки не прошла.");
+        if (new Settings(copy).EnergyValue(proof) != next) throw new DeviceError(L.Get("Проверка настройки не прошла."));
         return copy;
     }
     public byte[] Patch(IReadOnlyDictionary<string, int> delta)
     {
-        if (delta.Count == 0) throw new InvalidDataException("Нет изменений.");
+        if (delta.Count == 0) throw new InvalidDataException(L.Get("Нет изменений."));
         var copy = (byte[])Raw.Clone();
         foreach (var (key, v) in delta)
         {
@@ -154,7 +180,7 @@ sealed class Settings
         var after = new Settings(copy);
         Check(after.Messages == Messages && after.Unit == Unit && after.Values.Count == Values.Count);
         foreach (var (k, v) in Values) Check(after.Values[k] == delta.GetValueOrDefault(k, v));
-        if ((delta.ContainsKey("sleep") || delta.ContainsKey("wake")) && after.Values["sleep"] == after.Values["wake"]) throw new InvalidDataException("Время сна и пробуждения совпадает.");
+        if ((delta.ContainsKey("sleep") || delta.ContainsKey("wake")) && after.Values["sleep"] == after.Values["wake"]) throw new InvalidDataException(L.Get("Время сна и пробуждения совпадает."));
         Check(!copy.SequenceEqual(Raw));
         return copy;
     }
@@ -165,7 +191,12 @@ record Descriptor(uint Unit, string Version, bool Import, string Name)
     public bool Original => Name == Model;
     public bool Advanced => Original && Version == "8.26";
     public bool Writable => Watch(Name) && Unit is not (0 or uint.MaxValue) && Version != "—";
-    public bool Allows(string key) => Original || key is "time" or "date" or "distance" or "speed" or "elev" or "temperature" or "weight" or "height";
+    public bool Allows(string key) => key switch
+    {
+        "power" => Writable && Import,
+        "depth" => Original,
+        _ => Settings.Schema.Any(o => o.Edit && o.Key == key)
+    };
     static readonly string[] Families = ["fenix", "forerunner", "epix", "instinct", "venu", "vivoactive",
         "vivomove", "vivosmart", "vivofit", "enduro", "marq", "tactix", "quatix", "descent",
         "approach s", "approach j", "d2", "lily", "swim", "legacy", "fr ", "fr9", "fr7", "fr6", "fr5", "fr2"];
@@ -179,16 +210,16 @@ record Descriptor(uint Unit, string Version, bool Import, string Name)
     public static bool IsCandidate(string? value) => value != null && (value.Contains("Garmin", StringComparison.OrdinalIgnoreCase) || Watch(value));
     public static Descriptor Parse(byte[] data)
     {
-        if (data.Length > 4_194_304) throw new InvalidDataException("Слишком большой файл устройства.");
+        if (data.Length > 4_194_304) throw new InvalidDataException(L.Get("Слишком большой файл устройства."));
         using var reader = System.Xml.XmlReader.Create(new MemoryStream(data), new System.Xml.XmlReaderSettings
         { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4_194_304 });
         var r = XDocument.Load(reader).Root ?? throw new InvalidDataException();
         var ns = r.Name.Namespace;
-        if (r.Name.LocalName != "Device") throw new InvalidDataException("Нет описания Garmin.");
-        var m = r.Element(ns + "Model") ?? throw new InvalidDataException("Нет данных модели.");
+        if (r.Name.LocalName != "Device") throw new InvalidDataException(L.Get("Нет описания Garmin."));
+        var m = r.Element(ns + "Model") ?? throw new InvalidDataException(L.Get("Нет данных модели."));
         var name = m.Element(ns + "Description")?.Value.Trim();
         if (string.IsNullOrEmpty(name) || name.Length > 128 || name.Any(char.IsControl))
-            throw new InvalidDataException("Неверное имя модели.");
+            throw new InvalidDataException(L.Get("Неверное имя модели."));
         var allow = r.Descendants(ns + "DataType").Where(t => t.Element(ns + "Name")?.Value == "FIT_TYPE_2")
             .Elements(ns + "File").Any(f => f.Element(ns + "TransferDirection")?.Value == "InputToUnit" &&
             string.Equals(f.Element(ns + "Location")?.Element(ns + "Path")?.Value.Replace('\\', '/').Trim('/'), "Garmin/NewFiles", StringComparison.OrdinalIgnoreCase) &&

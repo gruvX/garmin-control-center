@@ -16,7 +16,7 @@ sealed class DiskStore : IStore
     static void Check(string path)
     {
         if (File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
-            throw new DeviceError("Ссылки на другие папки не поддерживаются.");
+            throw new DeviceError(L.Get("Ссылки на другие папки не поддерживаются."));
     }
 
     string Resolve(string path)
@@ -27,7 +27,7 @@ sealed class DiskStore : IStore
         {
             if (part is "" or "." or ".." || part.TrimEnd(' ', '.') != part ||
                 part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
-                throw new InvalidDataException("Недопустимый путь на устройстве.");
+                throw new InvalidDataException(L.Get("Недопустимый путь на устройстве."));
             current = Path.Combine(current, part);
             try { Check(current); }
             catch (FileNotFoundException) { }
@@ -66,7 +66,7 @@ sealed class MtpStore(MediaDevice device, string root) : IStore
     }
     public void Upload(string path, byte[] bytes)
     {
-        if (Exists(path)) throw new IOException("Файл уже существует.");
+        if (Exists(path)) throw new IOException(L.Get("Файл уже существует."));
         using var m = new MemoryStream(bytes);
         device.UploadFile(m, root + path);
     }
@@ -150,6 +150,6 @@ static class Discovery
         }
         if (found.Count == 1) return found[0];
         foreach (var entry in found) entry.Store.Dispose();
-        throw new DeviceError(found.Count > 1 ? "Подключи только одни часы Garmin" : busy ? "USB занят или нет доступа к GARMIN" : "Нет USB");
+        throw new DeviceError(found.Count > 1 ? L.Get("Подключи только одни часы Garmin") : busy ? L.Get("USB занят или нет доступа к GARMIN") : L.Get("Нет USB"));
     }
 }

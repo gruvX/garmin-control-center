@@ -57,7 +57,7 @@ static class Vault
         try
         {
             File.WriteAllBytes(tmp, ProtectedData.Protect(b, null, DataProtectionScope.CurrentUser));
-            if (!Open(tmp).SequenceEqual(b)) throw new IOException("Не удалось проверить локальную копию.");
+            if (!Open(tmp).SequenceEqual(b)) throw new IOException(L.Get("Не удалось проверить локальную копию."));
             File.Move(tmp, f, replace);
         }
         finally { if (File.Exists(tmp)) File.Delete(tmp); }
@@ -98,7 +98,7 @@ static class Vault
             foreach (var (name, bytes) in files) { using var entry = z.CreateEntry(name.Replace('\\', '/')).Open(); entry.Write(bytes); }
         }
         string p = Path.Combine(Home, Stamp, "Settings.zip.dpapi"); Save(p, ms.ToArray());
-        var r = Read(p); if (!r.Data.Raw.SequenceEqual(files[Usb.FileName]) || r.Count != files.Count) throw new IOException("Копия не прошла проверку.");
+        var r = Read(p); if (!r.Data.Raw.SequenceEqual(files[Usb.FileName]) || r.Count != files.Count) throw new IOException(L.Get("Копия не прошла проверку."));
         return r;
     }
 
@@ -135,23 +135,23 @@ sealed class Usb : IStore
     {
         var dev = Descriptor.Parse(s.Read("GarminDevice.xml"));
         var fit = new Settings(s.Read(FileName));
-        if (dev.Unit != fit.Unit || !dev.Writable) throw new DeviceError("Не совпадает идентификатор часов");
+        if (dev.Unit != fit.Unit || !dev.Writable) throw new DeviceError(L.Get("Не совпадает идентификатор часов"));
         return (dev, fit);
     }
     public Live Scan()
     {
         var dev = Descriptor.Parse(Read("GarminDevice.xml"));
         LimitedDevice Limited(string reason) => new(new(dev, link.Kind, link.Free, link.Size, link.Battery, reason));
-        if (dev.Unit is 0 or uint.MaxValue) throw Limited("Нет идентификатора для сверки настроек.");
+        if (dev.Unit is 0 or uint.MaxValue) throw Limited(L.Get("Нет идентификатора для сверки настроек."));
         Settings fit;
         try
         {
-            if (!Exists(FileName)) throw Limited("Эта модель не открывает Settings.fit по USB.");
+            if (!Exists(FileName)) throw Limited(L.Get("Эта модель не открывает Settings.fit по USB."));
             fit = new Settings(Read(FileName));
         }
         catch (LimitedDevice) { throw; }
-        catch { throw Limited("Не удалось прочитать или проверить формат Settings.fit."); }
-        if (dev.Unit != fit.Unit) throw Limited("Идентификаторы устройства и настроек различаются.");
+        catch { throw Limited(L.Get("Не удалось прочитать или проверить формат Settings.fit.")); }
+        if (dev.Unit != fit.Unit) throw Limited(L.Get("Идентификаторы устройства и настроек различаются."));
         var logs = new List<string>();
         foreach (var path in new[] { @"Apps\Logs\CIQ_LOG.YML", @"Apps\Logs\CIQ_LOG.TXT", @"EVNTLOGS\ERR_LOG.TXT", @"Debug\ERR_LOG.TXT" })
         {
@@ -162,7 +162,7 @@ sealed class Usb : IStore
                 if (text.Trim('\0', ' ', '\r', '\n').Length > 0)
                 {
                     var last = text.Split('\n').LastOrDefault(l => l.Trim().StartsWith("Error:") && l.Length < 120);
-                    logs.Add(Path.GetFileName(path) + "   ·   " + (last?.Trim() ?? "есть записи"));
+                    logs.Add(Path.GetFileName(path) + "   ·   " + (last?.Trim() ?? L.Get("есть записи")));
                 }
             }
             catch { }
@@ -188,11 +188,11 @@ sealed class Usb : IStore
             }
         }
         catch { }
-        if (dev.Original)
+        if (dev.Writable)
         {
             try
             {
-                interrupted = Exists(FocusTransfer.Old) || Exists(FocusTransfer.Tmp);
+                interrupted = dev.Original && (Exists(FocusTransfer.Old) || Exists(FocusTransfer.Tmp));
                 if (Exists(FocusData.FileName))
                 {
                     var raw = Read(FocusData.FileName);
@@ -223,24 +223,24 @@ sealed class Usb : IStore
                 }
             }
         }
-        if (!Read(FileName).SequenceEqual(expected.Raw)) throw new DeviceError("Настройки изменились. Повтори чтение.");
+        if (!Read(FileName).SequenceEqual(expected.Raw)) throw new DeviceError(L.Get("Настройки изменились. Повтори чтение."));
         return Vault.Write(files);
     }
     static void CheckSource(IStore s, Live live, bool settings)
     {
         var (dev, raw) = Identity(s);
-        if (dev != live.Device || !raw.Raw.SequenceEqual(live.Data.Raw)) throw new DeviceError("Источник изменился. Обнови данные перед записью.");
-        if (!s.HasDirectory("NewFiles") || live.Interrupted || !live.Clean) throw new DeviceError("Нет доступа к очереди импорта.");
+        if (dev != live.Device || !raw.Raw.SequenceEqual(live.Data.Raw)) throw new DeviceError(L.Get("Источник изменился. Обнови данные перед записью."));
+        if (!s.HasDirectory("NewFiles") || live.Interrupted || !live.Clean) throw new DeviceError(L.Get("Нет доступа к очереди импорта."));
         if (!settings && (!live.AppsAvailable || !s.HasDirectory("Apps") || (!dev.Original && !s.Files("Apps").Any(f => f.EndsWith(".prg", StringComparison.OrdinalIgnoreCase)))))
-            throw new DeviceError("Установка приложений недоступна на этом устройстве.");
-        if (settings && !dev.Import) throw new DeviceError("Часы не объявили приём настроек.");
-        if (!FocusTransfer.SafeQueue(s) || Vault.Get<FocusReceipt>("focus-sent") != null) throw new DeviceError("Дождись завершения импорта Garmin.");
-        if (Vault.Get<Pending>("pending") != null) throw new DeviceError("Прошлая запись ещё не проверена.");
+            throw new DeviceError(L.Get("Установка приложений недоступна на этом устройстве."));
+        if (settings && !dev.Import) throw new DeviceError(L.Get("Часы не объявили приём настроек."));
+        if (!FocusTransfer.SafeQueue(s) || Vault.Get<FocusReceipt>("focus-sent") != null) throw new DeviceError(L.Get("Дождись завершения импорта Garmin."));
+        if (Vault.Get<Pending>("pending") != null) throw new DeviceError(L.Get("Прошлая запись ещё не проверена."));
     }
     public static void Apply(IStore s, Live live, Dictionary<string, int> delta)
     {
-        if (delta.Keys.Any(k => !live.Device.Allows(k) || (k == "power" && !live.Device.Advanced)))
-            throw new DeviceError("Параметр не поддерживается для этой модели.");
+        if (delta.Keys.Any(k => !live.Device.Allows(k) || (k == "power" && delta.Count != 1)))
+            throw new DeviceError(L.Get("Параметр не поддерживается для этой модели."));
         CheckSource(s, live, true);
         var existing = s.Files("NewFiles").ToDictionary(n => n, n => Vault.Hash(s.Read(Path.Combine("NewFiles", n))));
         var b = delta.Count == 1 && delta.TryGetValue("power", out var power) ? live.Data.PatchEnergy(PowerProof.Find(live), power) : live.Data.Patch(delta);
@@ -252,11 +252,11 @@ sealed class Usb : IStore
         try
         {
             s.Upload(tmp, b);
-            if (!s.Read(tmp).SequenceEqual(b)) throw new IOException("Проверка передачи не прошла.");
+            if (!s.Read(tmp).SequenceEqual(b)) throw new IOException(L.Get("Проверка передачи не прошла."));
             if (s.Exists(New) || s.Files("NewFiles").Length != 1 + existing.Count || !s.Read(FileName).SequenceEqual(live.Data.Raw)
-               || existing.Any(kv => Vault.Hash(s.Read(Path.Combine("NewFiles", kv.Key))) != kv.Value)) throw new DeviceError("Во время отправки данные изменились.");
+               || existing.Any(kv => Vault.Hash(s.Read(Path.Combine("NewFiles", kv.Key))) != kv.Value)) throw new DeviceError(L.Get("Во время отправки данные изменились."));
             s.Rename(tmp, "Settings.fit");
-            if (!s.Read(New).SequenceEqual(b)) throw new DeviceError("Не удалось подтвердить передачу. Проверь очередь.");
+            if (!s.Read(New).SequenceEqual(b)) throw new DeviceError(L.Get("Не удалось подтвердить передачу. Проверь очередь."));
         }
         catch
         {
@@ -267,29 +267,29 @@ sealed class Usb : IStore
     }
     public static string Verify(Live live, Pending p)
     {
-        if (p.Unit != live.Data.Unit) return "Ожидаются исходные часы";
-        if (live.Queue.Contains("Settings.fit", StringComparer.OrdinalIgnoreCase)) return "Передано. Часы ещё не обработали файл";
+        if (p.Unit != live.Data.Unit) return L.Get("Ожидаются исходные часы");
+        if (live.Queue.Contains("Settings.fit", StringComparer.OrdinalIgnoreCase)) return L.Get("Передано. Часы ещё не обработали файл");
         if (p.Changes.TryGetValue("power", out var v))
         {
-            try { return live.Data.EnergyValue(PowerProof.Find(live)) == v ? "Значение энергосбережения подтверждено в FIT" : "Значение энергосбережения в FIT не совпало"; }
-            catch { return "Невозможно проверить настройку питания на этой прошивке."; }
+            try { return live.Data.EnergyValue(PowerProof.Find(live)) == v ? L.Get("Значение энергосбережения подтверждено в FIT") : L.Get("Значение энергосбережения в FIT не совпало"); }
+            catch { return L.Get("Невозможно проверить настройку питания на этой прошивке."); }
         }
         var failed = p.Changes.Where(kv => !live.Data.Values.TryGetValue(kv.Key, out var actual) || kv.Value != actual).Select(kv => Settings.For(kv.Key).Name).ToArray();
-        return failed.Length == 0 ? "Подтверждено чтением с часов" : "Не подтверждено: " + string.Join(", ", failed);
+        return failed.Length == 0 ? L.Get("Подтверждено чтением с часов") : L.Get("Не подтверждено: ") + string.Join(", ", failed);
     }
     public static void Install(IStore s, Live live, string file, byte[] b)
     {
         CheckSource(s, live, false);
         if (!Regex.IsMatch(file, @"\A[A-Za-z0-9][A-Za-z0-9_-]{0,62}\.[Pp][Rr][Gg]\z")
            || Regex.IsMatch(file, @"\A(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])\.", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
-            throw new InvalidDataException("Используй имя из 1–63 латинских букв, цифр, дефисов или подчёркиваний и расширение .prg.");
+            throw new InvalidDataException(L.Get("Используй имя из 1–63 латинских букв, цифр, дефисов или подчёркиваний и расширение .prg."));
         var path = @"Apps\" + file;
-        if (b.Length < 1024 || b.Length > 10_000_000) throw new InvalidDataException("Неверный размер программы.");
+        if (b.Length < 1024 || b.Length > 10_000_000) throw new InvalidDataException(L.Get("Неверный размер программы."));
         byte[]? old = s.Exists(path) ? s.Read(path) : null;
         if (old != null)
         {
-            if (old.Length < 1) throw new DeviceError("Не удалось прочитать предыдущую версию.");
-            if (old.SequenceEqual(b)) throw new DeviceError("Эта версия уже установлена.");
+            if (old.Length < 1) throw new DeviceError(L.Get("Не удалось прочитать предыдущую версию."));
+            if (old.SequenceEqual(b)) throw new DeviceError(L.Get("Эта версия уже установлена."));
             Vault.Save(Path.Combine(Vault.Work, "Faces", Vault.Stamp + "-" + file + ".dpapi"), old);
         }
         var tmp = @"Apps\GCC" + Guid.NewGuid().ToString("N")[..5] + ".tmp";
@@ -298,14 +298,14 @@ sealed class Usb : IStore
         s.Upload(tmp, b);
         try
         {
-            if (!s.Read(tmp).SequenceEqual(b)) throw new IOException("Передача прервана.");
+            if (!s.Read(tmp).SequenceEqual(b)) throw new IOException(L.Get("Передача прервана."));
             if (old != null)
             {
-                if (s.Exists(prior) || !s.Read(path).SequenceEqual(old)) throw new DeviceError("Файл на часах изменился.");
+                if (s.Exists(prior) || !s.Read(path).SequenceEqual(old)) throw new DeviceError(L.Get("Файл на часах изменился."));
                 s.Rename(path, bak);
             }
             s.Rename(tmp, file);
-            if (!s.Read(path).SequenceEqual(b)) throw new IOException("Ошибка контрольного чтения.");
+            if (!s.Read(path).SequenceEqual(b)) throw new IOException(L.Get("Ошибка контрольного чтения."));
         }
         catch
         {

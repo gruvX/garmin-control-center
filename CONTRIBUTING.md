@@ -1,8 +1,12 @@
 # Reporting problems
 
-Please use [Issues](https://github.com/gruvX/garmin-control-center/issues) in English or Russian. Give the app version, watch model, firmware, Windows version, steps, expected result and actual result. Say whether the problem occurred during inspection, preview, transfer or reconnect.
+Please use [Issues](https://github.com/gruvX/garmin-control-center/issues) in English, Russian or Latvian. Give the app version, watch model, firmware, Windows version, steps, expected result and actual result. Say whether the problem occurred during inspection, preview, transfer or reconnect.
 
 **Keep personal data private.** Never attach GarminDevice.xml, FIT or BIN files, DPAPI backups, original logs, signing material, serial numbers or unredacted screenshots. For model requests, send only the commercial name and firmware version. Avoid testing writes on unsupported watches.
+
+## Interface translations
+
+The embedded Languages.json catalog maps Russian source strings to English and Latvian translations, in that order. Keep placeholders, spaces and newlines intact. Use L.Get for labels and L.F for formatted values. Calibration and stored device data must stay independent of the UI language. The self-test checks formatting, language preferences, calibration and WPF pages without a connected watch.
 
 ## Code layout
 

@@ -1,0 +1,1770 @@
+{
+  "Не удалось открыть файл или приложение.": [
+    "Could not open the file or application.",
+    "Neizdevās atvērt failu vai programmu."
+  ],
+  "Поиск часов": [
+    "Looking for watches",
+    "Meklē pulksteņus"
+  ],
+  "Обзор": [
+    "Overview",
+    "Pārskats"
+  ],
+  "Настройки": [
+    "Settings",
+    "Iestatījumi"
+  ],
+  "Циферблаты": [
+    "Watch faces",
+    "Ciparnīcas"
+  ],
+  "Диагностика": [
+    "Diagnostics",
+    "Diagnostika"
+  ],
+  "История": [
+    "History",
+    "Vēsture"
+  ],
+  "Экран и жесты": [
+    "Display & gestures",
+    "Ekrāns un žesti"
+  ],
+  "Уведомления": [
+    "Notifications",
+    "Paziņojumi"
+  ],
+  "Питание": [
+    "Power",
+    "Enerģija"
+  ],
+  "Калибровка": [
+    "Calibration",
+    "Kalibrēšana"
+  ],
+  "Garmin Control Center  •  1.3.0  •  Неофициальная версия": [
+    "Garmin Control Center  •  1.3.0  •  Unofficial",
+    "Garmin Control Center  •  1.3.0  •  Neoficiāla versija"
+  ],
+  "Дождись завершения операции.": [
+    "Wait until the operation finishes.",
+    "Uzgaidi, līdz darbība ir pabeigta."
+  ],
+  "Локальная копия": [
+    "Local backup",
+    "Lokālā kopija"
+  ],
+  "Доступна информация об устройстве. Редактор, установка и резервное копирование отключены.": [
+    "Device information only. Editing, installation and backups are disabled.",
+    "Pieejama tikai ierīces informācija. Rediģēšana, instalēšana un kopēšana ir atspējota."
+  ],
+  "Прошивка": [
+    "Firmware",
+    "Programmaparatūra"
+  ],
+  "Батарея": [
+    "Battery",
+    "Akumulators"
+  ],
+  "заряд": [
+    "charge",
+    "uzlādes līmenis"
+  ],
+  "Память": [
+    "Storage",
+    "Atmiņa"
+  ],
+  "{0} ГБ": [
+    "{0} GB",
+    "{0} GB"
+  ],
+  "свободно": [
+    "free",
+    "brīvs"
+  ],
+  "Подключи часы Garmin": [
+    "Connect a Garmin watch",
+    "Pievieno Garmin pulksteni"
+  ],
+  "Используй USB-кабель с передачей данных. Поддерживаются режим MTP и съёмный диск с папкой GARMIN. Закрой Garmin Express после завершения обновлений.": [
+    "Use a USB data cable. MTP and removable drives with a GARMIN folder are supported. Close Garmin Express after updates finish.",
+    "Izmanto USB datu kabeli. Tiek atbalstīts MTP un noņemams disks ar mapi GARMIN. Kad atjaunināšana pabeigta, aizver Garmin Express."
+  ],
+  "Демонстрация  ·  fēnix 9 Pro": [
+    "Demo  ·  fēnix 9 Pro",
+    "Piemērs  ·  fēnix 9 Pro"
+  ],
+  "Тестовые данные. Часы не подключены.": [
+    "Sample data. No watch is connected.",
+    "Parauga dati. Pulkstenis nav pievienots."
+  ],
+  "Прошивка 8.26   ·   USB / MTP": [
+    "Firmware 8.26   ·   USB / MTP",
+    "Programmaparatūra 8.26   ·   USB / MTP"
+  ],
+  "Демонстрация  ·  ": [
+    "Demo  ·  ",
+    "Piemērs  ·  "
+  ],
+  "Пример подключения   ·   USB Drive": [
+    "Sample connection   ·   USB Drive",
+    "Savienojuma piemērs   ·   USB disks"
+  ],
+  "Чтение с часов   ·   {0}": [
+    "Last read   ·   {0}",
+    "Nolasīts   ·   {0}"
+  ],
+  "Локальная копия   ·   {0}": [
+    "Local backup   ·   {0}",
+    "Lokālā kopija   ·   {0}"
+  ],
+  "Ожидание подключения": [
+    "Waiting for a connection",
+    "Gaida savienojumu"
+  ],
+  "Обновить": [
+    "Refresh",
+    "Atjaunot"
+  ],
+  "Создать копию": [
+    "Back up",
+    "Veidot kopiju"
+  ],
+  "Проверяю USB…": [
+    "Checking USB…",
+    "Pārbauda USB…"
+  ],
+  "Подключено   ·   ": [
+    "Connected   ·   ",
+    "Savienots   ·   "
+  ],
+  "Модель не проверена. Доступны чтение и локальные копии.": [
+    "Unverified model. You can read settings and save local backups.",
+    "Nepārbaudīts modelis. Iestatījumus var nolasīt un saglabāt datorā."
+  ],
+  "Прошивка не объявила приём настроек FIT.": [
+    "Firmware does not advertise FIT settings import.",
+    "Programmaparatūra nenorāda FIT iestatījumu importa atbalstu."
+  ],
+  "Garmin   ·   Только сведения": [
+    "Garmin   ·   Device details only",
+    "Garmin   ·   Tikai ierīces dati"
+  ],
+  "Нет USB": [
+    "USB disconnected",
+    "USB atvienots"
+  ],
+  "Ошибка проверки FIT": [
+    "FIT validation failed",
+    "FIT pārbaude neizdevās"
+  ],
+  "USB недоступен": [
+    "USB unavailable",
+    "USB nav pieejams"
+  ],
+  "Автопоиск включён. Черновики хранятся на компьютере.": [
+    "Auto-detection is on. Drafts are stored on this computer.",
+    "Automātiskā meklēšana ieslēgta. Melnraksti glabājas datorā."
+  ],
+  "Если Express устанавливает карты, дождись окончания. Повторю чтение автоматически.": [
+    "Wait for Express to finish installing maps. The app will retry automatically.",
+    "Sagaidi, līdz Express pabeidz karšu instalēšanu. Programma mēģinās vēlreiz."
+  ],
+  "Запись заблокирована. Открыта локальная копия.": [
+    "Writes are blocked. Showing a local backup.",
+    "Rakstīšana bloķēta. Redzama lokālā kopija."
+  ],
+  "Идёт проверка USB. Дождись её завершения.": [
+    "USB check in progress. Please wait.",
+    "Notiek USB pārbaude. Lūdzu, uzgaidi."
+  ],
+  "Операция не подтверждена. Проверь USB и очередь Garmin Express. ": [
+    "Operation unconfirmed. Check USB and the Garmin Express queue. ",
+    "Darbība nav apstiprināta. Pārbaudi USB un Garmin Express rindu. "
+  ],
+  "Локальный режим": [
+    "Offline",
+    "Bezsaistē"
+  ],
+  "Подключено   /   USB": [
+    "Connected   /   USB",
+    "Savienots   /   USB"
+  ],
+  "Копирую настройки и спортивные профили…": [
+    "Copying settings and sport profiles…",
+    "Kopē iestatījumus un sporta profilus…"
+  ],
+  "Копия сохранена и проверена. Файлов: {0}. Профилей с верной CRC: {1} из {2}.": [
+    "Backup verified. Files: {0}. Valid sport profiles: {1} of {2}.",
+    "Kopija pārbaudīta. Faili: {0}. Sporta profili ar derīgu CRC: {1} no {2}."
+  ],
+  "    /    ПО ": [
+    "    /    FW ",
+    "    /    Versija "
+  ],
+  "Левое": [
+    "Left",
+    "Kreisā"
+  ],
+  "Правое": [
+    "Right",
+    "Labā"
+  ],
+  "Настройки доступны из сохранённой копии. Черновик можно подготовить без USB.": [
+    "Settings loaded from a local backup. Prepare a draft without USB.",
+    "Iestatījumi no lokālās kopijas. Melnrakstu vari sagatavot bez USB."
+  ],
+  "Прошивка объявила приём файла настроек через USB. После импорта программа сверит значения.": [
+    "Firmware accepts settings files over USB. The app will check values after import.",
+    "Programmaparatūra atbalsta iestatījumu importu pa USB. Pēc importa programma pārbaudīs vērtības."
+  ],
+  "Для этой прошивки доступно только чтение.": [
+    "Only reading is available for this firmware.",
+    "Šai programmaparatūrai pieejama tikai lasīšana."
+  ],
+  "Настроить часы": [
+    "Edit settings",
+    "Rediģēt"
+  ],
+  "Открыть черновик": [
+    "Open draft",
+    "Atvērt melnrakstu"
+  ],
+  "Параметры": [
+    "Settings",
+    "Parametri"
+  ],
+  "{0} из {1}": [
+    "{0} of {1}",
+    "{0} no {1}"
+  ],
+  "доступно в редакторе": [
+    "available in the editor",
+    "pieejami redaktorā"
+  ],
+  "Профиль сна": [
+    "Sleep profile",
+    "Miega profils"
+  ],
+  "базовое расписание": [
+    "base schedule",
+    "pamata grafiks"
+  ],
+  "свободно из {0} ГБ": [
+    "free of {0} GB",
+    "brīvs no {0} GB"
+  ],
+  "Контроль FIT": [
+    "FIT validation",
+    "FIT pārbaude"
+  ],
+  "Пройден": [
+    "Passed",
+    "Veiksmīga"
+  ],
+  "{0} записей в файле": [
+    "{0} records in file",
+    "Ieraksti failā: {0}"
+  ],
+  "После импорта подключи часы повторно для проверки.": [
+    "Reconnect after import to check the result.",
+    "Pēc importa pievieno pulksteni vēlreiz pārbaudei."
+  ],
+  "Возможности устройства": [
+    "Device capabilities",
+    "Ierīces iespējas"
+  ],
+  "Импорт FIT 2 доступен после подтверждения": [
+    "FIT 2 import available after confirmation",
+    "FIT 2 imports pēc apstiprināšanas"
+  ],
+  "Передача настроек недоступна": [
+    "Settings transfer unavailable",
+    "Iestatījumu pārsūtīšana nav pieejama"
+  ],
+  "Можно передать свой файл Connect IQ.": [
+    "You can transfer a local Connect IQ file.",
+    "Vari pārsūtīt savu Connect IQ failu."
+  ],
+  "Установка PRG недоступна.": [
+    "PRG installation unavailable.",
+    "PRG instalēšana nav pieejama."
+  ],
+  "Что требует внимания": [
+    "Review",
+    "Pārbaude"
+  ],
+  "Глубина указана в футах": [
+    "Depth is in feet",
+    "Dziļums pēdās"
+  ],
+  "Остальные единицы можно оставить без изменений.": [
+    "Other units can stay as they are.",
+    "Pārējās mērvienības var nemainīt."
+  ],
+  "Выбрать метры": [
+    "Use meters",
+    "Izvēlēties metrus"
+  ],
+  "Глубина отображается в метрах": [
+    "Depth is in meters",
+    "Dziļums metros"
+  ],
+  "МЕТРЫ": [
+    "METERS",
+    "METRI"
+  ],
+  "Экран, уведомления и питание": [
+    "Display, notifications and power",
+    "Ekrāns, paziņojumi un enerģija"
+  ],
+  "Раздельные профили для обычного режима, тренировки и сна.": [
+    "Separate profiles for everyday use, activities and sleep.",
+    "Atsevišķi profili ikdienai, aktivitātēm un miegam."
+  ],
+  "Открыть профили": [
+    "Open profiles",
+    "Atvērt profilus"
+  ],
+  "Передать на часы": [
+    "Send to watch",
+    "Sūtīt uz pulksteni"
+  ],
+  "Отменить правки": [
+    "Discard changes",
+    "Atcelt izmaiņas"
+  ],
+  "Проверить файл": [
+    "Check file",
+    "Pārbaudīt failu"
+  ],
+  "Нет изменений": [
+    "No changes",
+    "Nav izmaiņu"
+  ],
+  "В черновике: {0}": [
+    "Draft changes: {0}",
+    "Izmaiņas: {0}"
+  ],
+  "Файл ожидает проверки. Повторно подключи часы после обработки.": [
+    "Awaiting verification. Reconnect after processing.",
+    "Gaida pārbaudi. Pēc apstrādes pievieno pulksteni vēlreiz."
+  ],
+  "Сохраняю черновик на ПК. Для передачи нужен доступ по USB.": [
+    "Draft saved on this computer. Connect via USB to send.",
+    "Melnraksts saglabāts datorā. Pārsūtīšanai pievieno USB."
+  ],
+  "Запись недоступна. Проверь совместимость часов и очередь импорта.": [
+    "Writes unavailable. Check compatibility and the import queue.",
+    "Rakstīšana nav pieejama. Pārbaudi saderību un importa rindu."
+  ],
+  "Эта прошивка не объявила приём настроек.": [
+    "Firmware does not advertise settings import.",
+    "Programmaparatūra nenorāda iestatījumu importa atbalstu."
+  ],
+  "Экспериментальный импорт. Перед записью будет создана копия. Успех проверяется при следующем подключении.": [
+    "Experimental import. A backup will be created before writing. Reconnect to verify the result.",
+    "Eksperimentāls imports. Pirms rakstīšanas tiks izveidota kopija. Pievieno vēlreiz, lai pārbaudītu rezultātu."
+  ],
+  "Сейчас   ·   ": [
+    "Current   ·   ",
+    "Pašlaik   ·   "
+  ],
+  "Расписание по дням в режиме «Сон» может иметь приоритет.": [
+    "The daily sleep schedule may take priority.",
+    "Nedēļas dienu miega grafiks var būt prioritārs."
+  ],
+  "К началу и передаче": [
+    "Back to transfer controls",
+    "Atpakaļ pie pārsūtīšanas"
+  ],
+  "\n\nФайл собран в памяти и проверен. Изменено байт данных: {0}. Контрольная сумма верна. Записей FIT: {1}.\n\nНа часы ничего не отправлено.": [
+    "\n\nDraft checked in memory. Data bytes changed: {0}. Checksum valid. FIT records: {1}.\n\nNothing was sent to the watch.",
+    "\n\nMelnraksts pārbaudīts atmiņā. Mainīti baiti: {0}. Kontrolsumma pareiza. FIT ieraksti: {1}.\n\nUz pulksteni nekas netika nosūtīts."
+  ],
+  "Проверка черновика": [
+    "Draft preview",
+    "Melnraksta pārbaude"
+  ],
+  "\n\nЧасы получат полную копию текущего Settings.fit с этими правками через Garmin/NewFiles. Импорт изменённых файлов экспериментальный. Прошивка может проигнорировать или переопределить значения. Исходная копия сохраняется на ПК. Передать файл?": [
+    "\n\nThe full current Settings.fit with these changes will be staged in Garmin/NewFiles. Import is experimental. The firmware may ignore or override values. The original will be backed up locally. Send the file?",
+    "\n\nPašreizējais Settings.fit fails ar šīm izmaiņām tiks ievietots Garmin/NewFiles. Imports ir eksperimentāls. Programmaparatūra var ignorēt vai mainīt vērtības. Oriģināls tiks saglabāts datorā. Sūtīt failu?"
+  ],
+  "Проверка изменений": [
+    "Review changes",
+    "Pārbaudīt izmaiņas"
+  ],
+  "Проверяю и передаю настройки…": [
+    "Checking and sending settings…",
+    "Pārbauda un sūta iestatījumus…"
+  ],
+  "Передача проверена. Когда Garmin Express завершит все операции, отсоедини часы и дождись циферблата. Подключи ещё раз для сверки настроек.": [
+    "Transfer verified. When Garmin Express finishes, disconnect USB and wait for the watch face. Reconnect to check settings.",
+    "Pārsūtīšana pārbaudīta. Kad Garmin Express ir pabeidzis darbu, atvieno USB un sagaidi ciparnīcu. Pievieno vēlreiz, lai pārbaudītu iestatījumus."
+  ],
+  "Установка файла Connect IQ": [
+    "Install a Connect IQ file",
+    "Instalēt Connect IQ failu"
+  ],
+  "Выбери доверенный файл .prg для {0}. Программа проверяет передачу, но не подлинность, совместимость или запуск циферблата.": [
+    "Choose a trusted .prg file for {0}. The app checks the transfer only. Verify authenticity and compatibility yourself.",
+    "Izvēlies uzticamu .prg failu modelim {0}. Programma pārbauda tikai pārsūtīšanu. Pārliecinies par faila izcelsmi un saderību."
+  ],
+  "Выбрать файл .prg": [
+    "Select .prg file",
+    "Izvēlēties .prg failu"
+  ],
+  "Подключи часы по USB, чтобы увидеть установленные файлы.": [
+    "Connect via USB to see installed files.",
+    "Pievieno USB, lai redzētu instalētos failus."
+  ],
+  "Приложения на часах": [
+    "Watch apps",
+    "Pulksteņa lietotnes"
+  ],
+  "Файлы .prg не найдены.": [
+    "No .prg files found.",
+    "Nav atrasti .prg faili."
+  ],
+  "Передать {0} на часы? Файл с таким именем будет заменён после создания локальной копии. Используй только проверенные сборки.": [
+    "Send {0} to the watch? An existing file with the same name will be replaced after a local backup. Only use trusted builds.",
+    "Sūtīt {0} uz pulksteni? Esošais fails ar tādu pašu nosaukumu tiks aizstāts pēc lokālas kopijas saglabāšanas. Izmanto tikai uzticamas versijas."
+  ],
+  "Установка циферблата": [
+    "Install watch face",
+    "Instalēt ciparnīcu"
+  ],
+  "Передаю циферблат…": [
+    "Sending watch face…",
+    "Sūta ciparnīcu…"
+  ],
+  "Неверный размер программы.": [
+    "Invalid program size.",
+    "Nederīgs programmas lielums."
+  ],
+  "Программа передана. Копия на часах совпала с исходным файлом.": [
+    "File transferred. The copy on the watch matches the original.",
+    "Fails pārsūtīts. Kopija pulkstenī atbilst oriģinālam."
+  ],
+  "из GarminDevice.xml": [
+    "from GarminDevice.xml",
+    "no GarminDevice.xml"
+  ],
+  "только по USB": [
+    "USB only",
+    "tikai ar USB"
+  ],
+  "Проверка CRC": [
+    "CRC check",
+    "CRC pārbaude"
+  ],
+  "Пройдена": [
+    "Passed",
+    "Veiksmīga"
+  ],
+  "Считанные параметры": [
+    "Detected settings",
+    "Nolasītie iestatījumi"
+  ],
+  "Язык": [
+    "Language",
+    "Valoda"
+  ],
+  "Русский": [
+    "Russian",
+    "Krievu"
+  ],
+  "Импорт FIT 2": [
+    "FIT 2 import",
+    "FIT 2 imports"
+  ],
+  "Нужно чтение USB": [
+    "Connect via USB",
+    "Pievieno USB"
+  ],
+  "Объявлен устройством": [
+    "Advertised",
+    "Atbalstīts"
+  ],
+  "Недоступен": [
+    "Unavailable",
+    "Nav pieejams"
+  ],
+  "Программы PRG": [
+    "PRG apps",
+    "PRG lietotnes"
+  ],
+  "Файлы в очереди": [
+    "Files in queue",
+    "Faili rindā"
+  ],
+  "Журналы ошибок": [
+    "Error logs",
+    "Kļūdu žurnāli"
+  ],
+  "Доступны при следующем подключении.": [
+    "Available on next connection.",
+    "Pieejami pēc nākamās pievienošanas."
+  ],
+  "В доступных проверенных файлах записи не найдены.": [
+    "No entries found in the accessible logs.",
+    "Pieejamajos žurnālos ierakstu nav."
+  ],
+  "Локальные копии": [
+    "Local backups",
+    "Lokālās kopijas"
+  ],
+  "Зашифрованы для текущего пользователя Windows. При изменении Settings.fit создаётся новый снимок.": [
+    "Encrypted for the current Windows user. A new snapshot is saved when Settings.fit changes.",
+    "Šifrētas pašreizējam Windows lietotājam. Mainoties Settings.fit, tiek saglabāta jauna kopija."
+  ],
+  "Открыть папку": [
+    "Open folder",
+    "Atvērt mapi"
+  ],
+  "Не удалось прочитать одну из копий.": [
+    "Could not read one of the backups.",
+    "Vienu kopiju neizdevās nolasīt."
+  ],
+  "{0} файлов": [
+    "{0} files",
+    "Faili: {0}"
+  ],
+  "Профили с верной CRC: {0} из {1}": [
+    "Valid profile CRCs: {0} of {1}",
+    "Profili ar pareizu CRC: {0} no {1}"
+  ],
+  "Снимок системных параметров": [
+    "System settings snapshot",
+    "Sistēmas iestatījumu kopija"
+  ],
+  "Среди сравнимых полей отличий нет.": [
+    "No differences in comparable fields.",
+    "Salīdzināmajos laukos nav atšķirību."
+  ],
+  "Взять прежние значения в черновик": [
+    "Copy previous values to draft",
+    "Pievienot iepriekšējās vērtības melnrakstam"
+  ],
+  "Показано до 50 последних копий. Восстанавливаются только доступные для правки поля. Экранные профили и остальные данные не перезаписываются из старой копии.": [
+    "Showing up to 50 recent backups. Only editable fields can be restored. Display profiles and other data are left unchanged.",
+    "Redzamas līdz 50 jaunākajām kopijām. Atjaunot var tikai rediģējamus laukus. Ekrāna profili un citi dati netiek mainīti."
+  ],
+  "Не удалось проверить локальную копию.": [
+    "Could not verify the local backup.",
+    "Neizdevās pārbaudīt lokālo kopiju."
+  ],
+  "Копия не прошла проверку.": [
+    "Backup verification failed.",
+    "Kopijas pārbaude neizdevās."
+  ],
+  "Не совпадает идентификатор часов": [
+    "Watch ID mismatch",
+    "Pulksteņa ID nesakrīt"
+  ],
+  "Нет идентификатора для сверки настроек.": [
+    "Missing device ID. Settings cannot be verified.",
+    "Trūkst ierīces ID. Iestatījumus nevar pārbaudīt."
+  ],
+  "Эта модель не открывает Settings.fit по USB.": [
+    "This model does not expose Settings.fit over USB.",
+    "Šis modelis nenodrošina piekļuvi Settings.fit ar USB."
+  ],
+  "Не удалось прочитать или проверить формат Settings.fit.": [
+    "Cannot read or validate Settings.fit.",
+    "Neizdevās nolasīt vai pārbaudīt Settings.fit."
+  ],
+  "Идентификаторы устройства и настроек различаются.": [
+    "Device and settings IDs differ.",
+    "Ierīces un iestatījumu ID atšķiras."
+  ],
+  "есть записи": [
+    "entries present",
+    "ir ieraksti"
+  ],
+  "Настройки изменились. Повтори чтение.": [
+    "Settings changed. Read them again.",
+    "Iestatījumi mainījušies. Nolasi vēlreiz."
+  ],
+  "Источник изменился. Обнови данные перед записью.": [
+    "Source changed. Refresh before writing.",
+    "Avots mainījies. Pirms rakstīšanas atjauno datus."
+  ],
+  "Нет доступа к очереди импорта.": [
+    "Import queue unavailable.",
+    "Importa rinda nav pieejama."
+  ],
+  "Установка приложений недоступна на этом устройстве.": [
+    "App installation unavailable on this device.",
+    "Šajā ierīcē nevar instalēt lietotnes."
+  ],
+  "Часы не объявили приём настроек.": [
+    "Watch does not advertise settings import.",
+    "Pulkstenis nenorāda iestatījumu importa atbalstu."
+  ],
+  "Дождись завершения импорта Garmin.": [
+    "Wait for the Garmin import to finish.",
+    "Sagaidi Garmin importa beigas."
+  ],
+  "Прошлая запись ещё не проверена.": [
+    "Previous transfer not yet verified.",
+    "Iepriekšējā pārsūtīšana vēl nav pārbaudīta."
+  ],
+  "Параметр не поддерживается для этой модели.": [
+    "Setting not supported on this model.",
+    "Iestatījums šim modelim nav atbalstīts."
+  ],
+  "Проверка передачи не прошла.": [
+    "Transfer verification failed.",
+    "Pārsūtīšanas pārbaude neizdevās."
+  ],
+  "Во время отправки данные изменились.": [
+    "Data changed during transfer.",
+    "Pārsūtīšanas laikā dati mainījās."
+  ],
+  "Не удалось подтвердить передачу. Проверь очередь.": [
+    "Cannot confirm transfer. Check the queue.",
+    "Neizdevās apstiprināt pārsūtīšanu. Pārbaudi rindu."
+  ],
+  "Ожидаются исходные часы": [
+    "Waiting for the original watch",
+    "Gaida sākotnējo pulksteni"
+  ],
+  "Передано. Часы ещё не обработали файл": [
+    "Sent. Watch has not processed the file yet",
+    "Nosūtīts. Pulkstenis vēl nav apstrādājis failu"
+  ],
+  "Значение энергосбережения подтверждено в FIT": [
+    "Battery saver confirmed in FIT",
+    "Enerģijas taupīšana apstiprināta FIT failā"
+  ],
+  "Значение энергосбережения в FIT не совпало": [
+    "Battery saver value differs in FIT",
+    "Enerģijas taupīšanas vērtība FIT failā atšķiras"
+  ],
+  "Невозможно проверить настройку питания на этой прошивке.": [
+    "Cannot verify power settings on this firmware.",
+    "Šajā versijā nevar pārbaudīt enerģijas iestatījumus."
+  ],
+  "Подтверждено чтением с часов": [
+    "Confirmed by reading from the watch",
+    "Apstiprināts, nolasot no pulksteņa"
+  ],
+  "Не подтверждено: ": [
+    "Unconfirmed: ",
+    "Nav apstiprināts: "
+  ],
+  "Используй имя из 1–63 латинских букв, цифр, дефисов или подчёркиваний и расширение .prg.": [
+    "Use 1–63 Latin letters, digits, hyphens or underscores followed by .prg.",
+    "Izmanto 1–63 latīņu burtus, ciparus, defises vai pasvītras un paplašinājumu .prg."
+  ],
+  "Не удалось прочитать предыдущую версию.": [
+    "Could not read the previous version.",
+    "Iepriekšējo versiju neizdevās nolasīt."
+  ],
+  "Эта версия уже установлена.": [
+    "This version is already installed.",
+    "Šī versija jau ir instalēta."
+  ],
+  "Передача прервана.": [
+    "Transfer interrupted.",
+    "Pārsūtīšana pārtraukta."
+  ],
+  "Файл на часах изменился.": [
+    "File on watch changed.",
+    "Fails pulkstenī mainījies."
+  ],
+  "Ошибка контрольного чтения.": [
+    "Read-back check failed.",
+    "Atkārtotas nolasīšanas pārbaude neizdevās."
+  ],
+  "Формат": [
+    "Format",
+    "Formāts"
+  ],
+  "Код {0}": [
+    "Code {0}",
+    "Kods {0}"
+  ],
+  "Время": [
+    "Time",
+    "Laiks"
+  ],
+  "12 часов": [
+    "12 hours",
+    "12 stundas"
+  ],
+  "24 часа": [
+    "24 hours",
+    "24 stundas"
+  ],
+  "Дата": [
+    "Date",
+    "Datums"
+  ],
+  "День / месяц": [
+    "Day / month",
+    "Diena / mēnesis"
+  ],
+  "Месяц / день": [
+    "Month / day",
+    "Mēnesis / diena"
+  ],
+  "Запястье": [
+    "Wrist",
+    "Plauksta"
+  ],
+  "Напоминание о движении": [
+    "Move alert",
+    "Kustību atgādinājums"
+  ],
+  "Выкл.": [
+    "Off",
+    "Izslēgts"
+  ],
+  "Вкл.": [
+    "On",
+    "Ieslēgts"
+  ],
+  "Расстояние": [
+    "Distance",
+    "Attālums"
+  ],
+  "Километры": [
+    "Kilometers",
+    "Kilometri"
+  ],
+  "Мили": [
+    "Miles",
+    "Jūdzes"
+  ],
+  "Единицы": [
+    "Units",
+    "Mērvienības"
+  ],
+  "Скорость": [
+    "Speed",
+    "Ātrums"
+  ],
+  "км/ч": [
+    "km/h",
+    "km/h"
+  ],
+  "миль/ч": [
+    "mph",
+    "jūdzes/h"
+  ],
+  "Высота": [
+    "Elevation",
+    "Augstums"
+  ],
+  "Метры": [
+    "Meters",
+    "Metri"
+  ],
+  "Футы": [
+    "Feet",
+    "Pēdas"
+  ],
+  "Температура": [
+    "Temperature",
+    "Temperatūra"
+  ],
+  "Глубина": [
+    "Depth",
+    "Dziļums"
+  ],
+  "Вес": [
+    "Weight",
+    "Svars"
+  ],
+  "Килограммы": [
+    "Kilograms",
+    "Kilogrami"
+  ],
+  "Фунты": [
+    "Pounds",
+    "Mārciņas"
+  ],
+  "Рост": [
+    "Height",
+    "Augums"
+  ],
+  "Сантиметры": [
+    "Centimeters",
+    "Centimetri"
+  ],
+  "Дюймы": [
+    "Inches",
+    "Collas"
+  ],
+  "Отход ко сну": [
+    "Bedtime",
+    "Gulētiešana"
+  ],
+  "Базовый профиль сна": [
+    "Sleep schedule",
+    "Miega grafiks"
+  ],
+  "Пробуждение": [
+    "Wake time",
+    "Pamošanās"
+  ],
+  "Подсветка": [
+    "Backlight",
+    "Fona apgaismojums"
+  ],
+  "Вручную": [
+    "Manual",
+    "Manuāli"
+  ],
+  "Кнопки и сообщения": [
+    "Keys and messages",
+    "Pogas un ziņojumi"
+  ],
+  "Автояркость": [
+    "Auto brightness",
+    "Automātisks spilgtums"
+  ],
+  "Отслеживание активности": [
+    "Activity tracking",
+    "Aktivitāšu izsekošana"
+  ],
+  "Оптический пульсометр": [
+    "Optical heart rate",
+    "Optiskais pulsometrs"
+  ],
+  "Авто": [
+    "Auto",
+    "Automātiski"
+  ],
+  "Запись HRV в занятиях": [
+    "Record HRV in activities",
+    "Ierakstīt HRV aktivitātēs"
+  ],
+  "Автоопределение порога": [
+    "Auto-detect threshold",
+    "Automātiska sliekšņa noteikšana"
+  ],
+  "Нет данных": [
+    "No data",
+    "Nav datu"
+  ],
+  "Структура или контрольная сумма FIT не прошла проверку.": [
+    "Invalid FIT structure or checksum.",
+    "Nederīga FIT struktūra vai kontrolsumma."
+  ],
+  "Нет единственного изменения выключателя в настройках устройства. Привязка не создана.": [
+    "A single changed switch could not be isolated. No mapping saved.",
+    "Neizdevās noteikt vienu mainītu slēdzi. Saistījums nav saglabāts."
+  ],
+  "Формат энергосбережения изменился.": [
+    "Battery saver format changed.",
+    "Enerģijas taupīšanas formāts mainījies."
+  ],
+  "Проверь значение энергосбережения.": [
+    "Check the battery saver value.",
+    "Pārbaudi enerģijas taupīšanas vērtību."
+  ],
+  "Проверка настройки не прошла.": [
+    "Setting verification failed.",
+    "Iestatījuma pārbaude neizdevās."
+  ],
+  "Нет изменений.": [
+    "No changes.",
+    "Nav izmaiņu."
+  ],
+  "Время сна и пробуждения совпадает.": [
+    "Bedtime and wake time must differ.",
+    "Gulētiešanas un pamošanās laikiem jāatšķiras."
+  ],
+  "Слишком большой файл устройства.": [
+    "Device file too large.",
+    "Ierīces fails ir pārāk liels."
+  ],
+  "Нет описания Garmin.": [
+    "Missing Garmin descriptor.",
+    "Nav Garmin apraksta."
+  ],
+  "Нет данных модели.": [
+    "Missing model details.",
+    "Trūkst modeļa datu."
+  ],
+  "Неверное имя модели.": [
+    "Invalid model name.",
+    "Nederīgs modeļa nosaukums."
+  ],
+  "ИЗ ФАЙЛА ЧАСОВ": [
+    "WATCH FILE",
+    "PULKSTEŅA FAILS"
+  ],
+  "КОПИЯ  ·  {0}": [
+    "BACKUP  ·  {0}",
+    "KOPIJA  ·  {0}"
+  ],
+  "Передача прервана": [
+    "Transfer interrupted",
+    "Pārsūtīšana pārtraukta"
+  ],
+  "Нужна проверка после отключения USB": [
+    "Reconnect to verify",
+    "Pievieno vēlreiz pārbaudei"
+  ],
+  "Проверь исходный профиль и верни его из проверенной копии.": [
+    "Check the original profile and restore it from a verified backup.",
+    "Pārbaudi sākotnējo profilu un atjauno no pārbaudītas kopijas."
+  ],
+  "Дождись завершения Express, отключи USB, подожди появления статуса «Нет USB» и циферблата, затем подключи снова.": [
+    "Wait for Express to finish, disconnect until USB disconnected and the watch face appear, then reconnect.",
+    "Sagaidi Express darbības beigas. Atvieno USB, sagaidi statusu «USB atvienots» un ciparnīcu, tad pievieno vēlreiz."
+  ],
+  "Восстановить исходный профиль": [
+    "Restore original profile",
+    "Atjaunot sākotnējo profilu"
+  ],
+  "Восстановить исходный файл этой операции из проверенной копии?": [
+    "Restore the original file from the verified backup for this transfer?",
+    "Atjaunot sākotnējo failu no šīs pārsūtīšanas pārbaudītās kopijas?"
+  ],
+  "Возврат профиля": [
+    "Restore profile",
+    "Atjaunot profilu"
+  ],
+  "Проверяю копию…": [
+    "Checking backup…",
+    "Pārbauda kopiju…"
+  ],
+  "Проверка восстановления окончена.": [
+    "Recovery check complete.",
+    "Atjaunošanas pārbaude pabeigta."
+  ],
+  "Закрыть": [
+    "Close",
+    "Aizvērt"
+  ],
+  "Текущая структура не распознана. Ниже показана только сохранённая копия. Запись отключена.": [
+    "Unknown profile structure. Showing the saved copy only. Writes disabled.",
+    "Nezināma profila struktūra. Redzama tikai saglabātā kopija. Rakstīšana atspējota."
+  ],
+  "Для чтения профилей подключи совместимые часы по USB.": [
+    "Connect a compatible watch via USB to read profiles.",
+    "Lai nolasītu profilus, pievieno saderīgu pulksteni ar USB."
+  ],
+  "Яркость": [
+    "Brightness",
+    "Spilgtums"
+  ],
+  "профиль дисплея": [
+    "display profile",
+    "ekrāna profils"
+  ],
+  "Тайм-аут": [
+    "Timeout",
+    "Taimauts"
+  ],
+  " с": [
+    " s",
+    " s"
+  ],
+  "активный экран": [
+    "active screen",
+    "aktīvs ekrāns"
+  ],
+  "Жест": [
+    "Gesture",
+    "Žests"
+  ],
+  "по журналу Garmin": [
+    "Garmin log",
+    "Garmin žurnāls"
+  ],
+  "В профиле": [
+    "In profile",
+    "Profilā"
+  ],
+  "записей приложений": [
+    "app entries",
+    "lietotņu ieraksti"
+  ],
+  "за последний интервал": [
+    "latest interval",
+    "pēdējais periods"
+  ],
+  "Не беспокоить": [
+    "Do not disturb",
+    "Netraucēt"
+  ],
+  "время в режиме": [
+    "time in mode",
+    "režīma ilgums"
+  ],
+  "Уведомления с iPhone": [
+    "iPhone notifications",
+    "iPhone paziņojumi"
+  ],
+  "Меняются только фильтры на часах. Разрешения iOS и уведомления отдельных чатов остаются на телефоне. Проверь важные сообщения после изменения профиля.": [
+    "Only watch filters change. iOS permissions and per-chat settings remain on your phone. Check important messages after profile changes.",
+    "Mainās tikai pulksteņa filtri. iOS atļaujas un sarunu iestatījumi paliek tālrunī. Pēc izmaiņām pārbaudi svarīgos ziņojumus."
+  ],
+  "Инструкция": [
+    "Guide",
+    "Pamācība"
+  ],
+  "Последний интервал в журнале Garmin   ·   ": [
+    "Latest Garmin log interval   ·   ",
+    "Pēdējais Garmin žurnāla periods   ·   "
+  ],
+  "Передать": [
+    "Send",
+    "Sūtīt"
+  ],
+  "Проверить": [
+    "Check",
+    "Pārbaudīt"
+  ],
+  "\n\nПроверено в памяти. Изменено байт: ": [
+    "\n\nChecked in memory. Bytes changed: ",
+    "\n\nPārbaudīts atmiņā. Mainīti baiti: "
+  ],
+  ". Размер файла: ": [
+    ". File size: ",
+    ". Faila lielums: "
+  ],
+  ". На часы ничего не отправлено.": [
+    ". Nothing was sent to the watch.",
+    ". Uz pulksteni nekas netika nosūtīts."
+  ],
+  "Проверка профилей": [
+    "Profile preview",
+    "Profilu pārbaude"
+  ],
+  "Сбросить черновик": [
+    "Clear draft",
+    "Dzēst melnrakstu"
+  ],
+  "Нет правок": [
+    "No edits",
+    "Nav labojumu"
+  ],
+  "Правок во всех профилях: {0}": [
+    "Total profile changes: {0}",
+    "Izmaiņas profilos: {0}"
+  ],
+  "\n\nЭкспериментальная замена FocusSettings.bin через USB. Garmin не документирует запись этого файла. Часы могут отклонить или сбросить профиль. Сохраняется зашифрованная копия. Не отсоединяй кабель до завершения. Продолжить?": [
+    "\n\nExperimental USB replacement of FocusSettings.bin. Garmin does not document writing this file. The watch may reject or reset the profile. An encrypted backup will be saved. Keep USB connected until completion. Continue?",
+    "\n\nEksperimentāla FocusSettings.bin aizstāšana pa USB. Garmin nedokumentē šī faila rakstīšanu. Pulkstenis var noraidīt vai atiestatīt profilu. Tiks saglabāta šifrēta kopija. Neatvieno USB līdz darbības beigām. Turpināt?"
+  ],
+  "Передать изменения профилей": [
+    "Send profile changes",
+    "Nosūtīt profila izmaiņas"
+  ],
+  "Сохраняю копию и проверяю запись…": [
+    "Saving backup and checking transfer…",
+    "Saglabā kopiju un pārbauda pārsūtīšanu…"
+  ],
+  "Файл повторно прочитан и совпал. После завершения синхронизации отключи USB до появления циферблата и статуса «Нет USB», затем подключи снова.": [
+    "File read back successfully. After sync, disconnect until the watch face and USB disconnected status appear, then reconnect.",
+    "Atkārtota nolasīšana veiksmīga. Pēc sinhronizācijas atvieno USB, sagaidi ciparnīcu un statusu «USB atvienots», tad pievieno vēlreiz."
+  ],
+  "Автономный режим. Передача недоступна.": [
+    "Offline. Sending unavailable.",
+    "Bezsaistē. Sūtīšana nav pieejama."
+  ],
+  "Эта версия прошивки доступна только для чтения.": [
+    "Read-only for this firmware.",
+    "Šai versijai tikai lasīšana."
+  ],
+  "Для экспериментальной записи запусти программу с параметром --experimental-profiles.": [
+    "Launch with --experimental-profiles to enable experimental profile writes.",
+    "Eksperimentālai profilu rakstīšanai palaid ar --experimental-profiles."
+  ],
+  "Запись заблокирована до завершения текущего импорта.": [
+    "Writes blocked until import finishes.",
+    "Rakstīšana bloķēta līdz importa beigām."
+  ],
+  "Экспериментальная запись профиля. Реакция часов требует проверки после переподключения.": [
+    "Experimental profile write. Check watch behavior after reconnecting.",
+    "Eksperimentāla profila rakstīšana. Pēc atkārtotas pievienošanas pārbaudi pulksteņa darbību."
+  ],
+  "Дисплей AMOLED": [
+    "AMOLED display",
+    "AMOLED ekrāns"
+  ],
+  "Фильтры на часах": [
+    "Watch filters",
+    "Pulksteņa filtri"
+  ],
+  "Нет однозначной привязки": [
+    "No unique mapping",
+    "Nav skaidra saistījuma"
+  ],
+  "Определить": [
+    "Identify",
+    "Noteikt"
+  ],
+  "по структуре файла": [
+    "from file structure",
+    "pēc faila struktūras"
+  ],
+  "по калибровке": [
+    "calibrated",
+    "kalibrēts"
+  ],
+  "Взять прежние значения раздела в черновик": [
+    "Copy previous section values to draft",
+    "Pievienot sadaļas iepriekšējās vērtības melnrakstam"
+  ],
+  "Привязать одну настройку": [
+    "Map one setting",
+    "Piesaistīt vienu iestatījumu"
+  ],
+  "Выбери режим и значения до и после. Сохрани снимок, отсоедини часы и измени на них только этот параметр. После переподключения программа сравнит файлы.": [
+    "Choose the mode and before/after values. Save a snapshot, disconnect and change only this setting on the watch. Reconnect to compare files.",
+    "Izvēlies režīmu un vērtības pirms un pēc izmaiņas. Saglabā kopiju, atvieno pulksteni un maini tikai šo iestatījumu. Pievieno vēlreiz, lai salīdzinātu failus."
+  ],
+  "Параметр": [
+    "Setting",
+    "Iestatījums"
+  ],
+  "Сейчас на часах": [
+    "Current value",
+    "Pašreizējā vērtība"
+  ],
+  "Установишь вручную": [
+    "Set manually",
+    "Iestatīt manuāli"
+  ],
+  "Запомнить исходное состояние": [
+    "Save initial state",
+    "Saglabāt sākumstāvokli"
+  ],
+  "Выбери разные значения.": [
+    "Choose different values.",
+    "Izvēlies atšķirīgas vērtības."
+  ],
+  "Сравнение с исходным состоянием": [
+    "Compare with initial state",
+    "Salīdzinājums ar sākumstāvokli"
+  ],
+  "Нашлось одно подходящее поле. Подтверди, что менялся именно этот параметр.": [
+    "One matching field found. Confirm you changed only this setting.",
+    "Atrasts viens atbilstošs lauks. Apstiprini, ka mainīji tikai šo iestatījumu."
+  ],
+  "Подтвердить привязку": [
+    "Confirm mapping",
+    "Apstiprināt saistījumu"
+  ],
+  "Поле уже используется другой настройкой.": [
+    "Another setting already uses this field.",
+    "Šo lauku jau izmanto cits iestatījums."
+  ],
+  "Перечитать часы": [
+    "Read watch again",
+    "Nolasīt vēlreiz"
+  ],
+  "Отменить привязку": [
+    "Cancel mapping",
+    "Atcelt piesaisti"
+  ],
+  "Привязки выбранного режима": [
+    "Mappings for this mode",
+    "Režīma saistījumi"
+  ],
+  "Забыть": [
+    "Forget",
+    "Aizmirst"
+  ],
+  "Как читать результат": [
+    "Interpreting results",
+    "Rezultātu skaidrojums"
+  ],
+  "Привязка действует только для этих часов, режима и версии ПО. При нескольких изменениях или отсутствии отдельного поля редактор оставит переключатель заблокированным. Доступ приложений на iPhone не меняется.": [
+    "Mappings apply to this watch, mode and firmware only. Multiple changes or a missing field keep the switch locked. iPhone app permissions are unaffected.",
+    "Saistījums darbojas tikai šim pulkstenim, režīmam un programmaparatūrai. Vairāku izmaiņu vai trūkstoša lauka gadījumā slēdzis paliek bloķēts. iPhone lietotņu atļaujas nemainās."
+  ],
+  "Если меняешь уведомления, после проверки верни нужные оповещения. Для режима сна и тренировок выбери соответствующий профиль в «Режимах фокусировки».": [
+    "Restore the notifications you need after testing. Select the corresponding focus profile for sleep or activities.",
+    "Pēc pārbaudes atjauno vajadzīgos paziņojumus. Miegam vai aktivitātēm izvēlies attiecīgo fokusa profilu."
+  ],
+  "Время работы": [
+    "Runtime",
+    "Darbības laiks"
+  ],
+  "последний интервал": [
+    "last interval",
+    "pēdējais periods"
+  ],
+  "Экономия": [
+    "Battery saver",
+    "Taupīšana"
+  ],
+  "Данные из журнала часов   ·   ": [
+    "Watch log   ·   ",
+    "Pulksteņa žurnāls   ·   "
+  ],
+  "Экономный экран": [
+    "Low-power display",
+    "Energoefektīvs ekrāns"
+  ],
+  "Добавляет в черновик обычного режима низкую яркость и 4 секунды до затемнения. ": [
+    "Sets low brightness and a 4-second timeout in the everyday draft. ",
+    "Ikdienas melnrakstā iestata zemu spilgtumu un 4 sekunžu taimautu. "
+  ],
+  "Отключает AOD в профиле.": [
+    "Turns off AOD in the profile.",
+    "Profilā izslēdz AOD."
+  ],
+  "AOD останется без изменений до калибровки.": [
+    "AOD remains unchanged until calibration.",
+    "AOD nemainīsies līdz kalibrēšanai."
+  ],
+  " Радиосвязь и датчики остаются без изменений.": [
+    " Radios and sensors stay unchanged.",
+    " Sakari un sensori nemainīsies."
+  ],
+  "Подготовить экономный": [
+    "Prepare low power",
+    "Sagatavot taupīšanu"
+  ],
+  "Средняя яркость · 8 с": [
+    "Medium · 8 s",
+    "Vidējs · 8 s"
+  ],
+  "Системное энергосбережение Garmin": [
+    "Garmin battery saver",
+    "Garmin enerģijas taupīšana"
+  ],
+  "В FIT   ·   ": [
+    "In FIT   ·   ",
+    "FIT failā   ·   "
+  ],
+  "Включить экономию": [
+    "Enable battery saver",
+    "Ieslēgt taupīšanu"
+  ],
+  "Отключить экономию": [
+    "Disable battery saver",
+    "Izslēgt taupīšanu"
+  ],
+  "Передать только изученный переключатель энергосбережения? Связь со смартфоном, уведомления и датчики могут отключиться по настройкам профиля.": [
+    "Send only the calibrated battery-saver switch? The profile may disable phone connectivity, notifications and sensors.",
+    "Nosūtīt tikai kalibrēto taupīšanas slēdzi? Profils var izslēgt tālruņa savienojumu, paziņojumus un sensorus."
+  ],
+  "Энергосбережение Garmin": [
+    "Garmin battery saver",
+    "Garmin enerģijas taupīšana"
+  ],
+  "Сохраняю копию и передаю FIT…": [
+    "Saving a backup and sending FIT…",
+    "Saglabā kopiju un sūta FIT…"
+  ],
+  "Передача проверена. Отключи и подключи часы для проверки применения.": [
+    "Transfer verified. Disconnect and reconnect to verify the change.",
+    "Pārsūtīšana pārbaudīta. Atvieno un pievieno vēlreiz, lai pārbaudītu izmaiņas."
+  ],
+  "Удалить привязку": [
+    "Remove mapping",
+    "Noņemt saistījumu"
+  ],
+  "Это отдельный режим в «Диспетчере питания». Для привязки нужен цикл выключено → включено → выключено с повторным чтением после каждой смены. Продолжай, только если можешь временно обойтись без уведомлений и датчиков.": [
+    "This is a separate Power Manager mode. Switch it off → on → off, reading the watch after each step. Only proceed if you can temporarily do without notifications and sensors.",
+    "Tas ir atsevišķs enerģijas pārvaldības režīms. Veic ciklu izslēgts → ieslēgts → izslēgts un pēc katra soļa nolasi pulksteni. Turpini tikai tad, ja īslaicīgi vari iztikt bez paziņojumiem un sensoriem."
+  ],
+  "Сохранить снимок при выключенной экономии": [
+    "Save snapshot with battery saver off",
+    "Saglabāt kopiju ar izslēgtu taupīšanu"
+  ],
+  "Экономия сейчас выключена? Следующим шагом нужно будет включить её на часах и снова подключить USB.": [
+    "Is battery saver off? Next, turn it on on the watch and reconnect USB.",
+    "Vai taupīšana ir izslēgta? Pēc tam ieslēdz to pulkstenī un pievieno USB vēlreiz."
+  ],
+  "Исходное состояние": [
+    "Initial state",
+    "Sākumstāvoklis"
+  ],
+  "Отключи часы до статуса «Нет USB», ": [
+    "Disconnect until USB disconnected appears, ",
+    "Atvieno, sagaidi statusu «USB atvienots», "
+  ],
+  "включи": [
+    "enable",
+    "ieslēdz"
+  ],
+  "выключи": [
+    "disable",
+    "izslēdz"
+  ],
+  " энергосбережение, затем подключи их обратно.": [
+    " battery saver and reconnect.",
+    " enerģijas taupīšanu un pievieno vēlreiz."
+  ],
+  "Проверить изменение": [
+    "Verify change",
+    "Pārbaudīt izmaiņu"
+  ],
+  "Отменить": [
+    "Cancel",
+    "Atcelt"
+  ],
+  "Если изменилось несколько полей или прошивка не сохраняет этот режим в Settings.fit, прямой переключатель останется недоступным.": [
+    "The switch stays locked if multiple fields change or firmware does not store this mode in Settings.fit.",
+    "Slēdzis paliks bloķēts, ja mainās vairāki lauki vai režīms netiek saglabāts failā Settings.fit."
+  ],
+  "Минимальная": [
+    "Minimum",
+    "Minimāls"
+  ],
+  "Низкая": [
+    "Low",
+    "Zems"
+  ],
+  "Средняя": [
+    "Medium",
+    "Vidējs"
+  ],
+  "Высокая": [
+    "High",
+    "Augsts"
+  ],
+  "После заката": [
+    "After sunset",
+    "Pēc saulrieta"
+  ],
+  " д. ": [
+    " d ",
+    " d. "
+  ],
+  "Значение ": [
+    "Value ",
+    "Vērtība "
+  ],
+  "После отключения энергосбережения файл не вернулся в исходное состояние.": [
+    "The file did not return to its initial state after disabling battery saver.",
+    "Pēc taupīšanas izslēgšanas fails neatgriezās sākotnējā stāvoklī."
+  ],
+  "Нет проверенной привязки энергосбережения для этих часов.": [
+    "No verified battery-saver mapping for this watch.",
+    "Šim pulkstenim nav pārbaudīta taupīšanas saistījuma."
+  ],
+  "Профиль имеет другую структуру. Запись отключена.": [
+    "Different profile format. Writes disabled.",
+    "Cits profila formāts. Rakstīšana atspējota."
+  ],
+  "Некорректный профиль.": [
+    "Invalid profile.",
+    "Nederīgs profils."
+  ],
+  "Обычный": [
+    "Everyday",
+    "Ikdiena"
+  ],
+  "Тренировка": [
+    "Activity",
+    "Aktivitāte"
+  ],
+  "Сон": [
+    "Sleep",
+    "Miegs"
+  ],
+  "Всегда включённый дисплей": [
+    "Always-on display",
+    "Vienmēr ieslēgts ekrāns"
+  ],
+  "Жест запястья": [
+    "Wrist gesture",
+    "Plaukstas žests"
+  ],
+  "Экран при оповещении": [
+    "Display on alert",
+    "Ekrāns paziņojuma laikā"
+  ],
+  "Уведомления телефона": [
+    "Phone notifications",
+    "Tālruņa paziņojumi"
+  ],
+  "Уведомления приложений": [
+    "App notifications",
+    "Lietotņu paziņojumi"
+  ],
+  "Уведомления о сообщениях": [
+    "Message notifications",
+    "Ziņojumu paziņojumi"
+  ],
+  "Уведомления о звонках": [
+    "Call notifications",
+    "Zvanu paziņojumi"
+  ],
+  "Время показа уведомления": [
+    "Notification duration",
+    "Paziņojuma ilgums"
+  ],
+  "4 с": [
+    "4 s",
+    "4 s"
+  ],
+  "8 с": [
+    "8 s",
+    "8 s"
+  ],
+  "15 с": [
+    "15 s",
+    "15 s"
+  ],
+  "30 с": [
+    "30 s",
+    "30 s"
+  ],
+  "10 с": [
+    "10 s",
+    "10 s"
+  ],
+  "60 с": [
+    "60 s",
+    "60 s"
+  ],
+  "Проверь устройство и исходное значение.": [
+    "Check the device and initial value.",
+    "Pārbaudi ierīci un sākotnējo vērtību."
+  ],
+  "В профилях изменено полей: {0}. Для привязки нужно ровно одно изменение в выбранной группе.": [
+    "Changed profile fields: {0}. Exactly one change in the selected group is required.",
+    "Mainītie profila lauki: {0}. Atlasītajā grupā nepieciešama tieši viena izmaiņa."
+  ],
+  "Это не переключатель уведомлений.": [
+    "This is not a notification switch.",
+    "Šis nav paziņojumu slēdzis."
+  ],
+  "Значения яркости не совпали с выбранными.": [
+    "Brightness does not match your selection.",
+    "Spilgtums neatbilst izvēlei."
+  ],
+  "Значения тайм-аута не совпали.": [
+    "Timeout values do not match.",
+    "Taimauta vērtības nesakrīt."
+  ],
+  "Значения переключателя не совпали с выбранными.": [
+    "Switch values do not match your selection.",
+    "Slēdža vērtības neatbilst izvēlei."
+  ],
+  "Поле уже используется.": [
+    "Field already in use.",
+    "Lauks jau tiek izmantots."
+  ],
+  "Профиль изменился. Обнови данные и сверь черновик.": [
+    "Profile changed. Refresh and check your draft.",
+    "Profils mainījies. Atjauno datus un pārbaudi melnrakstu."
+  ],
+  "Нужно проверить предыдущую передачу.": [
+    "Verify the previous transfer first.",
+    "Vispirms pārbaudi iepriekšējo pārsūtīšanu."
+  ],
+  "Найдены файлы незавершённой операции. Открой восстановление.": [
+    "Incomplete transfer files found. Open recovery.",
+    "Atrasti nepabeigtas pārsūtīšanas faili. Atver atjaunošanu."
+  ],
+  "Ошибка проверки копии.": [
+    "Backup check failed.",
+    "Kopijas pārbaudes kļūda."
+  ],
+  "Передача прервана до замены. Исходный профиль не менялся.": [
+    "Transfer stopped before replacement. The original profile is unchanged.",
+    "Pārsūtīšana pārtraukta pirms aizstāšanas. Oriģinālais profils nav mainīts."
+  ],
+  "Другая модель или прошивка. Восстановление остановлено.": [
+    "Different model or firmware. Recovery stopped.",
+    "Cits modelis vai versija. Atjaunošana apturēta."
+  ],
+  "Не совпала резервная копия.": [
+    "Backup mismatch.",
+    "Kopija nesakrīt."
+  ],
+  "Промежуточный файл изменился. Ничего не удалено.": [
+    "Temporary file changed. Nothing was deleted.",
+    "Pagaidu fails mainījies. Nekas netika dzēsts."
+  ],
+  "Профиль на часах изменился. Автоматический откат остановлен.": [
+    "Watch profile changed. Automatic rollback stopped.",
+    "Pulksteņa profils mainījies. Automātiskā atjaunošana apturēta."
+  ],
+  "Нужно переподключение исходных часов.": [
+    "Reconnect the original watch.",
+    "Pievieno sākotnējo pulksteni vēlreiz."
+  ],
+  "После переподключения совпало полей: {0} из {1}. ": [
+    "Matched after reconnecting: {0} of {1}. ",
+    "Pēc atkārtotas pievienošanas sakrīt {0} no {1}. "
+  ],
+  "Файл совпадает целиком.": [
+    "Entire file matches.",
+    "Viss fails sakrīt."
+  ],
+  "Содержимое файла изменилось.": [
+    "File contents changed.",
+    "Faila saturs mainījies."
+  ],
+  " Проверь поведение экрана и оповещений.": [
+    " Check the display and notifications on the watch.",
+    " Pārbaudi ekrānu un paziņojumus pulkstenī."
+  ],
+  "Garmin Control Center уже запущен. Открой окно на панели задач.": [
+    "Garmin Control Center is already running. Open it from the taskbar.",
+    "Garmin Control Center jau darbojas. Atver programmu uzdevumjoslā."
+  ],
+  "Операция прервана. ": [
+    "Operation stopped. ",
+    "Darbība apturēta. "
+  ],
+  "Обнови данные и проверь доступ к устройству.": [
+    "Refresh and check device access.",
+    "Atjauno datus un pārbaudi piekļuvi ierīcei."
+  ],
+  "Ссылки на другие папки не поддерживаются.": [
+    "Linked directories are unsupported.",
+    "Saistītās mapes netiek atbalstītas."
+  ],
+  "Недопустимый путь на устройстве.": [
+    "Invalid device path.",
+    "Nederīgs ierīces ceļš."
+  ],
+  "Файл уже существует.": [
+    "File already exists.",
+    "Fails jau pastāv."
+  ],
+  "Подключи только одни часы Garmin": [
+    "Connect only one Garmin watch",
+    "Pievieno tikai vienu Garmin pulksteni"
+  ],
+  "USB занят или нет доступа к GARMIN": [
+    "USB busy or GARMIN folder inaccessible",
+    "USB aizņemts vai mape GARMIN nav pieejama"
+  ],
+  "своей модели": [
+    "your watch",
+    "savam pulkstenim"
+  ],
+  "Язык программы": [
+    "App language",
+    "Programmas valoda"
+  ],
+  "Не удалось сохранить язык.": [
+    "Could not save your language preference.",
+    "Neizdevās saglabāt valodas izvēli."
+  ],
+  "Время с секундами (12 ч)": [
+    "12 h with seconds",
+    "12 h ar sekundēm"
+  ],
+  "Время с секундами (24 ч)": [
+    "24 h with seconds",
+    "24 h ar sekundēm"
+  ],
+  "Военный формат": [
+    "Military time",
+    "Militārais laiks"
+  ],
+  "Пульс": [
+    "Heart rate",
+    "Pulss"
+  ],
+  "уд/мин": [
+    "bpm",
+    "sit./min"
+  ],
+  "% от максимума": [
+    "% of maximum",
+    "% no maksimuma"
+  ],
+  "% от резерва": [
+    "% of reserve",
+    "% no rezerves"
+  ],
+  "Мощность": [
+    "Power display",
+    "Jaudas rādījums"
+  ],
+  "Ватты": [
+    "Watts",
+    "Vati"
+  ],
+  "% от FTP": [
+    "% of FTP",
+    "% no FTP"
+  ],
+  "Экран и касания": [
+    "Display and touch",
+    "Ekrāns un skārieni"
+  ],
+  "Смарт-уведомления": [
+    "Smart notifications",
+    "Viedie paziņojumi"
+  ],
+  "Кнопки и сообщения ночью": [
+    "Keys and messages at night",
+    "Pogas un ziņojumi naktī"
+  ],
+  "Кнопки, сообщения и оповещения": [
+    "Keys, messages and alerts",
+    "Pogas, ziņojumi un brīdinājumi"
+  ],
+  "Ориентация экрана": [
+    "Screen orientation",
+    "Ekrāna orientācija"
+  ],
+  "Ориентация уведомлений": [
+    "Notification orientation",
+    "Paziņojumu orientācija"
+  ],
+  "Книжная": [
+    "Portrait",
+    "Portrets"
+  ],
+  "Альбомная": [
+    "Landscape",
+    "Ainava"
+  ],
+  "Книжная, перевёрнутая": [
+    "Portrait flipped",
+    "Apgriezts portrets"
+  ],
+  "Альбомная, перевёрнутая": [
+    "Landscape flipped",
+    "Apgriezta ainava"
+  ],
+  "Касания": [
+    "Touch input",
+    "Skārienvadība"
+  ],
+  "Чувствительность к касаниям": [
+    "Tap sensitivity",
+    "Skārienjutība"
+  ],
+  "Активность": [
+    "Activity",
+    "Aktivitāte"
+  ],
+  "Синхронизация": [
+    "Sync",
+    "Sinhronizācija"
+  ],
+  "Частота синхронизации": [
+    "Sync frequency",
+    "Sinhronizācijas biežums"
+  ],
+  "Никогда": [
+    "Never",
+    "Nekad"
+  ],
+  "Иногда": [
+    "Occasionally",
+    "Reizēm"
+  ],
+  "Часто": [
+    "Frequently",
+    "Bieži"
+  ],
+  "Раз в день": [
+    "Once a day",
+    "Reizi dienā"
+  ],
+  "Удалённо": [
+    "Remote",
+    "Attālināti"
+  ],
+  "Погода": [
+    "Weather conditions",
+    "Laikapstākļi"
+  ],
+  "Загрузка маршрутов": [
+    "Course downloads",
+    "Maršrutu lejupielāde"
+  ],
+  "Загрузка тренировок": [
+    "Workout downloads",
+    "Treniņu lejupielāde"
+  ],
+  "Обновление данных спутников": [
+    "Satellite data download",
+    "Satelītu datu lejupielāde"
+  ],
+  "Предупреждения о погоде": [
+    "Weather alerts",
+    "Laikapstākļu brīdinājumi"
+  ],
+  "Единицы в черновике": [
+    "Draft units",
+    "Mērvienības melnrakstā"
+  ],
+  "Метрические": [
+    "Metric",
+    "Metriskās"
+  ],
+  "Британские": [
+    "Imperial",
+    "Britu"
+  ],
+  "Изменятся только доступные единицы расстояния, скорости, высоты, температуры, веса и роста. Глубина не меняется.": [
+    "Only available distance, speed, elevation, temperature, weight and height units change. Depth stays unchanged.",
+    "Mainīsies tikai pieejamās attāluma, ātruma, augstuma, temperatūras, svara un auguma mērvienības. Dziļums nemainīsies."
+  ],
+  "Другой язык": [
+    "Other language",
+    "Cita valoda"
+  ],
+  "Сначала проверь изменения на часах. Функции экрана, касаний и синхронизации могут зависеть от прошивки.": [
+    "Verify changes on the watch. Display, touch and sync behavior depends on firmware.",
+    "Pārbaudi izmaiņas pulkstenī. Ekrāna, skārienu un sinhronizācijas darbība ir atkarīga no programmaparatūras."
+  ],
+  "Доступны только распознанные поля часов. Расширенные профили экрана, уведомлений и питания для этой модели не проверены.": [
+    "Only recognized fields are shown. Advanced display, notification and power profiles remain unverified for this model.",
+    "Redzami tikai atpazītie lauki. Papildu ekrāna, paziņojumu un enerģijas profili šim modelim nav pārbaudīti."
+  ],
+  "Сводка использования": [
+    "Usage summary",
+    "Lietojuma kopsavilkums"
+  ],
+  "Последние данные часов. Значения из журнала могут отличаться от текущих настроек.": [
+    "Latest watch log. Values can differ from current settings.",
+    "Jaunākie pulksteņa žurnāla dati. Vērtības var atšķirties no pašreizējiem iestatījumiem."
+  ],
+  "Активный экран": [
+    "Screen on",
+    "Aktīvs ekrāns"
+  ],
+  "Подъёмы запястья": [
+    "Wrist raises",
+    "Plaukstas pacelšanas"
+  ],
+  "Только чтение": [
+    "Read only",
+    "Tikai lasīšana"
+  ],
+  "В этой версии профиля доступен только просмотр. Запись недокументированных полей для этой модели отключена.": [
+    "Profile preview only. Writing undocumented fields is disabled for this model.",
+    "Pieejama tikai profila apskate. Nedokumentēto lauku rakstīšana šim modelim ir atspējota."
+  ],
+  "Параметры FIT": [
+    "FIT settings",
+    "FIT iestatījumi"
+  ],
+  "Открыть настройки": [
+    "Open settings",
+    "Atvērt iestatījumus"
+  ],
+  "Настройки дисплея и синхронизации доступны в редакторе FIT, если часы содержат соответствующие поля.": [
+    "Display and sync settings are available in the FIT editor when present on the watch.",
+    "Ekrāna un sinhronizācijas iestatījumi ir pieejami FIT redaktorā, ja tie ir pulkstenī."
+  ],
+  "{0}   ·   {1} запястье": [
+    "{0}   ·   {1} wrist",
+    "{0}   ·   {1} plauksta"
+  ],
+  "Автовыбор (Windows)": [
+    "Automatic (Windows)",
+    "Automātiski (Windows)"
+  ],
+  "Настройки FIT применяются экспериментально. Проверь поведение часов после импорта.": [
+    "FIT import is experimental. Verify watch behavior after import.",
+    "FIT imports ir eksperimentāls. Pārbaudi pulksteņa darbību pēc importa."
+  ]
+}
