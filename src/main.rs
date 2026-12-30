@@ -87,6 +87,16 @@ fn main() {
             let _ = quit.send_event(Message::Timeout);
         });
     }
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    let studio = include_str!("../ui/studio.js")
+        .replace(
+            "__GLYPHS__",
+            &include_str!("../face/digits.json").replace(['\n', '\r'], ""),
+        )
+        .replace(
+            "__ALPINE__",
+            &STANDARD.encode(include_bytes!("../ui/alpine.jpg")),
+        );
     let html = include_str!("../ui/index.html")
         .replace(
             "/*STYLES*/",
@@ -98,7 +108,7 @@ fn main() {
         )
         .replace(
             "/*SCRIPT*/",
-            &include_str!("../ui/app.js").replace("/*STUDIO*/", include_str!("../ui/studio.js")),
+            &include_str!("../ui/app.js").replace("/*STUDIO*/", &studio),
         );
     let mut context = WebContext::new(Some(dir.join("WebView")));
     // WebView2 represents the one embedded document as a data URL on Windows.
@@ -113,7 +123,9 @@ fn main() {
         })
         .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
         .with_ipc_handler(move |req| {
-            if req.body().len() < 8192 {
+            let body = req.body();
+            let studio = body.starts_with(r#"{"cmd":"studio"#);
+            if body.len() < 8192 || (studio && body.len() <= 5_000_000) {
                 let _ = requests.send_event(Message::Input(req.body().clone()));
             }
         })

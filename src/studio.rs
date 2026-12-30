@@ -19,6 +19,79 @@ use windows::{
     core::{GUID, PCWSTR},
 };
 
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+
+#[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
+#[serde(deny_unknown_fields)]
+struct Art {
+    x: [i16; 6],
+    y: [i16; 6],
+    visible: [bool; 6],
+    scale: u8,
+    font: u8,
+    cards: u8,
+    ink: String,
+    paper: String,
+    scene: u8,
+    zoom: u16,
+    pan_x: i16,
+    pan_y: i16,
+    rotation: u8,
+    shade: u8,
+    mono: bool,
+    fade: u8,
+    caption: String,
+    letter: u8,
+    photo: String,
+    #[serde(default, skip_serializing)]
+    bitmap: String,
+}
+impl Art {
+    fn validate(&self) -> Result<()> {
+        require(
+            self.x
+                .iter()
+                .chain(self.y.iter())
+                .all(|v| (0..=466).contains(v))
+                && self.visible[0]
+                && (45..=145).contains(&self.scale)
+                && self.font <= 1
+                && self.cards <= 2
+                && self.scene <= 4
+                && (100..=400).contains(&self.zoom)
+                && (-100..=100).contains(&self.pan_x)
+                && (-100..=100).contains(&self.pan_y)
+                && self.rotation < 4
+                && self.shade <= 100
+                && self.fade <= 100
+                && (12..=52).contains(&self.letter)
+                && self.caption.chars().count() <= 40
+                && [&self.ink, &self.paper]
+                    .iter()
+                    .all(|c| c.len() == 6 && c.bytes().all(|b| b.is_ascii_hexdigit()))
+                && self.photo.len() <= 2_500_000
+                && self.bitmap.len() <= 2_100_000
+                && (self.scene != 2 || !self.photo.is_empty()),
+        )?;
+        if !self.photo.is_empty() {
+            let b = STANDARD.decode(&self.photo).map_err(|_| "invalid")?;
+            require(b.starts_with(&[255, 216, 255]) && b.ends_with(&[255, 217]))?;
+        }
+        Ok(())
+    }
+    fn png(&self, size: u64) -> Result<Vec<u8>> {
+        let b = STANDARD.decode(&self.bitmap).map_err(|_| "invalid")?;
+        require(
+            (360..=600).contains(&size)
+                && b.len() >= 45
+                && b.starts_with(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR")
+                && b[16..20] == (size as u32).to_be_bytes()
+                && b[20..24] == (size as u32).to_be_bytes()
+                && b.ends_with(b"IEND\xaeB\x60\x82"),
+        )?;
+        Ok(b)
+    }
+}
 pub const TARGET: &str = "fenix9pro51mm";
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
@@ -36,6 +109,8 @@ pub struct Design {
     pub shift: i8,
     pub day_first: bool,
     pub tint: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    art: Option<Art>,
 }
 #[derive(Serialize, Deserialize, Default)]
 struct Tools {
@@ -73,7 +148,7 @@ fn to_bytes<T: Serialize>(v: &T) -> Result<Vec<u8>> {
 }
 fn load<T: serde::de::DeserializeOwned>(p: &Path) -> Result<T> {
     let b = fs::read(p).map_err(|_| "vault")?;
-    require(b.len() < 1_000_000)?;
+    require(b.len() < 2_600_000)?;
     serde_json::from_slice(&b).map_err(|_| "invalid")
 }
 fn configured() -> Tools {
@@ -135,7 +210,7 @@ fn devices() -> Vec<Value> {
             if id.len() <= 50
                 && id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
                 && res["height"] == res["width"]
-                && res["width"].as_u64().unwrap_or(0) >= 360
+                && (360..=600).contains(&res["width"].as_u64().unwrap_or(0))
                 && info["displayType"] == "amoled"
                 && info["appTypes"]
                     .as_array()
@@ -234,6 +309,9 @@ fn signing_file() -> Result<SigningFile> {
 }
 impl Design {
     pub fn validate(&self) -> Result<()> {
+        if let Some(art) = &self.art {
+            art.validate()?;
+        }
         if !self.id.is_empty() {
             folder(&self.id)?;
         }
@@ -294,15 +372,53 @@ impl Design {
                 (color >> 16) / div << 16 | ((color >> 8) & 255) / div << 8 | (color & 255) / div
             )
         };
+        let a = self.art.as_ref();
+        let fallback = match self.layout {
+            0 => (
+                [233, 233, 123, 233, 343, 233],
+                [211 + self.shift as i16, 88, 324, 324, 324, 390],
+            ),
+            1 => (
+                [171, 233, 315, 315, 315, 233],
+                [238 + self.shift as i16, 88, 155, 234, 313, 390],
+            ),
+            _ => (
+                [233, 233, 100, 366, 233, 233],
+                [214, 88, 214, 214, 342, 391],
+            ),
+        };
         include_str!("../face/Studio.mc")
+            .replace("@INK@", a.map_or("EFF8F3", |a| &a.ink))
+            .replace("@XS@", &format!("{:?}", a.map_or(fallback.0, |a| a.x)))
+            .replace("@YS@", &format!("{:?}", a.map_or(fallback.1, |a| a.y)))
+            .replace(
+                "@SHOW@",
+                &format!("{:?}", a.map_or([true; 6], |a| a.visible)),
+            )
+            .replace("@SCALE@", &a.map_or(100, |a| a.scale).to_string())
+            .replace("@CARDS@", &a.map_or(0, |a| a.cards).to_string())
+            .replace(
+                "@GLYPHS@",
+                if a.is_some_and(|a| a.font == 1) {
+                    include_str!("../face/digits.json").trim()
+                } else {
+                    "null"
+                },
+            )
+            .replace(
+                "@PHOTO@",
+                if a.is_some() {
+                    "WatchUi.loadResource(Rez.Drawables.Plate)"
+                } else {
+                    "null"
+                },
+            )
             .replace("@COLOR@", &self.color)
-            .replace("@DARK@", &dim(6))
             .replace("@DIM@", &dim(2))
             .replace("@LAYOUT@", &self.layout.to_string())
             .replace("@AOD@", &self.aod.to_string())
             .replace("@SECONDS@", &self.seconds.to_string())
             .replace("@WIDTH@", &self.width.to_string())
-            .replace("@SHIFT@", &self.shift.to_string())
             .replace("@SLOTS@", &format!("{:?}", self.slots))
             .replace("@HOUR12@", &self.hour12.to_string())
             .replace("@TINT@", &self.tint.to_string())
@@ -313,10 +429,22 @@ impl Design {
         fs::create_dir_all(dir.join("source"))
             .and_then(|_| fs::create_dir_all(dir.join("resources")))
             .map_err(|_| "vault")?;
+        let photo = if let Some(a) = &self.art {
+            let size = devices()
+                .iter()
+                .find(|d| d["id"] == self.device)
+                .and_then(|d| d["size"].as_u64())
+                .unwrap_or(466);
+            let png = a.png(size)?;
+            write(&dir.join("resources/plate.png"), &png)?;
+            r#"<bitmap id="Plate" filename="plate.png"/>"#
+        } else {
+            ""
+        };
         for (name,data) in [
  ("manifest.xml",self.manifest()),("monkey.jungle","project.manifest = manifest.xml\nbase.sourcePath = source\nbase.resourcePath = resources\n".into()),
  ("source/Studio.mc",self.code()),
- ("resources/resources.xml",format!(r#"<resources><string id="Name">{}</string><bitmap id="Icon" filename="icon.svg"/></resources>"#,self.name)),
+ ("resources/resources.xml",format!(r#"<resources><string id="Name">{}</string><bitmap id="Icon" filename="icon.svg"/>{photo}</resources>"#,self.name)),
  ("resources/icon.svg",format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="65" height="65" viewBox="0 0 65 65"><circle cx="32" cy="32" r="31" fill="#111918"/><circle cx="32" cy="32" r="27" stroke="#{}" fill="none" stroke-width="3"/><path d="M12 32 L21 32 L26 19 L34 46 L40 27 L44 32 L53 32" stroke="#{}" fill="none" stroke-width="4"/></svg>"##,self.color,self.color))
  ]{write(&dir.join(name),data.as_bytes())?;}
         Ok(dir)
@@ -405,6 +533,13 @@ pub fn command(cmd: &str, design: Option<Design>) -> Result<Value> {
     let mut error = None;
     match cmd {
         "studioList" => {}
+        "studioOpen" => {
+            let id = design.ok_or("invalid")?.id;
+            let source: Design = load(&folder(&id)?.join("face.json"))?;
+            source.validate()?;
+            require(source.id == id)?;
+            return Ok(json!({"mode":"studio","opened":source,"built":source.product().is_ok()}));
+        }
         "studioJava" | "studioSdk" => {
             let mut tools = configured();
             let jar = cmd == "studioSdk";
@@ -446,7 +581,7 @@ pub fn command(cmd: &str, design: Option<Design>) -> Result<Value> {
         if let Ok(d) = load::<Design>(&p) {
             if d.validate().is_ok() && d.dir().ok().as_ref() == Some(&e.path()) {
                 let built = d.product().is_ok();
-                projects.push(json!({"face":d,"built":built,"file":d.prg()}));
+                projects.push(json!({"face":{"name":d.name,"id":d.id,"layout":d.layout},"built":built,"file":d.prg()}));
             }
         }
     }
@@ -475,7 +610,39 @@ mod tests {
             shift: 0,
             day_first: true,
             tint: true,
+            art: None,
         }
+    }
+    #[test]
+    fn studio_layers_round_trip_and_reject_invalid_placements() {
+        let mut d = example();
+        d.art = Some(
+            serde_json::from_value(json!({
+                "x":[233,233,128,233,338,233],"y":[122,298,357,357,357,244],
+                "visible":[true,true,true,true,true,true],"scale":75,"font":1,
+                "ink":"FFFFFF","paper":"090E16","scene":1,"zoom":125,"pan_x":19,"pan_y":-100,
+                "rotation":1,"mono":false,"shade":20,"fade":40,"caption":"Тест <3","letter":22,
+                "photo":"","cards":1,"bitmap":"AA=="
+            }))
+            .unwrap(),
+        );
+        d.validate().unwrap();
+        let data = to_bytes(&d).unwrap();
+        let saved: Design = serde_json::from_slice(&data).unwrap();
+        assert_eq!(saved.fingerprint(), d.fingerprint());
+        assert!(saved.art.unwrap().bitmap.is_empty());
+        assert!(!d.code().contains('@') && !d.code().contains("Тест"));
+        assert!(d.code().contains("Rez.Drawables.Plate"));
+        let a = d.art.as_mut().unwrap();
+        assert!(a.png(466).is_err());
+        a.pan_x = 101;
+        assert!(a.validate().is_err());
+        a.pan_x = 0;
+        a.scene = 2;
+        assert!(a.validate().is_err());
+        a.scene = 1;
+        a.x[1] = 500;
+        assert!(d.validate().is_err());
     }
     #[test]
     fn designs_are_data() {
@@ -499,6 +666,30 @@ mod tests {
         assert!(d.validate().is_err());
     }
     #[test]
+    #[ignore = "Compile local Wire-format design fixtures with an installed Connect IQ SDK"]
+    fn studio_photos() {
+        let path = PathBuf::from(std::env::var_os("WRISTQUAY_FIXTURES").unwrap());
+        for i in [6, 0, 1, 2, 3, 4, 5] {
+            let mut d: Design = load(&path.join(format!("art{i}.json"))).unwrap();
+            d.id = uuid().unwrap();
+            if i == 6 {
+                d.name = "Summit Lab".into();
+            }
+            if i == 4 || i == 5 {
+                d.name.push_str(" II");
+            }
+            d.save().unwrap();
+            let saved = load::<Design>(&d.dir().unwrap().join("face.json")).unwrap();
+            assert_eq!(saved.fingerprint(), d.fingerprint());
+            println!("Compiling {}", d.name);
+            d.compile().unwrap();
+            let (_, b) = saved.product().unwrap();
+            println!("{} bytes", b.len());
+            d.art.as_mut().unwrap().x[0] += 1;
+            assert!(d.product().is_err());
+        }
+    }
+    #[test]
     #[ignore = "Uses a local Connect IQ SDK and a dedicated Studio key. Generates three sample projects."]
     fn studio_sdk() {
         for i in 0..3 {
@@ -516,7 +707,7 @@ mod tests {
                 .find(|f| f["face"]["name"] == d.name && f["face"]["layout"] == i)
             {
                 d.id = face["face"]["id"].as_str().unwrap().to_string();
-                if face["face"] != json!(d) {
+                if load::<Design>(&d.dir().unwrap().join("face.json")).unwrap() != d {
                     d.id.clear();
                     d.name.push_str(" Sample");
                 }

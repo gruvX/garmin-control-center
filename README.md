@@ -12,7 +12,7 @@
 
 *Demo mode uses synthetic data. The titanium watch is an original illustration.*
 
-**Version 3.1 runs as a single Rust executable on Windows x64.** No .NET installation or companion process is required for watch access. Connect one watch via **MTP or a removable USB drive** to see which settings it exposes. Work locally in English, Russian or Latvian without a Garmin account. The app starts in your Windows display language.
+**Version 3.2 runs as a single Rust executable on Windows x64.** No .NET installation or companion process is required for watch access. Connect one watch via **MTP or a removable USB drive** to see which settings it exposes. Work locally in English, Russian or Latvian without a Garmin account. The app starts in your Windows display language.
 
 > [!TIP]
 > **Try it without a watch.** Extract the whole release ZIP, open PowerShell in that folder and run `.\wristquay.exe --demo`. Select **Edit settings → Units → Imperial → Review changes** to see each original value and the proposed replacement. Watch transfers are disabled in demo mode.
@@ -22,11 +22,17 @@
 
 ## Face Studio
 
-![Vector with an editable seconds ring and three data fields](docs/studio.png)
+![Alpine photo dial with layer controls, canvas and color adjustments](docs/studio.png)
 
-Open **Face Studio** even without a watch. Try **Vector** for large digits, **Duplex** for stacked time or **Orbit** for analog hands. Switch between the active and Always On previews. The preview uses local time and example metrics. Fonts, screen brightness and available data vary by watch.
+Open **Face Studio** without connecting a watch. Start with **Alpine**, **Aurora**, **Circuit**, **Meridian**, **Vector** or **Duplex**. The gallery starts a fresh design. Use the project picker on the left to resume a saved design. To change the original safely, use the copy button beside the picker first.
 
-1. Choose a layout, accent, seconds indicator and up to three metrics. The data tab also controls date order, time format and the sleep display. Use **Duplicate** to keep a second version.
+- **Photos.** Choose **Upload photo** or paste a JPG, PNG or WebP up to 25 MB. Drag the background or hold Alt while dragging over a layer. Zoom with the wheel, rotate in quarter turns, switch to monochrome, darken the image or blend it into black.
+- **Layers.** Select time, date, one of three data fields or the caption. Drag directly on the dial, enter coordinates or use arrows and Shift. Switch between digital, stacked and analog time. Adjust typeface, size, weight, color and data tiles. Use the grid and the case toggle to check placement.
+- **Preview.** Compare active and Always On modes. The preview uses local time and sample values. Fonts and brightness can differ on hardware. Always On omits the photo and caption. Use Ctrl+Z and Ctrl+Y to undo or redo edits. Save before closing.
+
+### Save and build
+
+1. **Keep photo projects private.** Local project files contain a resized, re-encoded copy of the full photo, including areas outside the crop. Generated artwork and program files contain the rendered dial background. Removing a photo from the editor does not delete older copies or builds.
 2. **Save** creates a local project and regenerates its Monkey C source in `%LOCALAPPDATA%\GarminControlCenter\Studio\Projects`. Copy the **Generated** directory elsewhere before editing source by hand. Demo mode can save and compile real local projects.
 3. To **Build .prg**, install Java and the [Garmin Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) with a compatible device profile. Select the target on the Build tab. If automatic detection fails, select `java.exe` and the SDK's `bin/monkeybrains.jar`. The app itself needs neither Java nor the SDK for editing. A build also saves the project.
 4. Open **Project folder** for the program and local compiler log. The picker offers installed AMOLED watch-face profiles with equal width and height of at least 360 pixels. Compile and test for the exact target. Direct Studio transfer is limited to the fēnix 9 Pro inReach 51 mm and requires a matching, unchanged build and confirmation. Other targets require manual deployment.
@@ -36,7 +42,7 @@ The first build creates a separate local signing key protected by Windows DPAPI.
 ## First connection
 
 1. Use Windows x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). If the runtime is already present, skip installation.
-2. Download **WristQuay-3.1.0-win-x64.zip** from [Releases](https://github.com/gruvX/garmin-control-center/releases/latest), check its SHA-256 against **SHA256SUMS.txt** and extract it to a new folder. Close older versions. The app is unsigned.
+2. Download **WristQuay-3.2.0-win-x64.zip** from [Releases](https://github.com/gruvX/garmin-control-center/releases/latest), check its SHA-256 against **SHA256SUMS.txt** and extract it to a new folder. Close older versions. The app is unsigned.
 3. Finish any Garmin Express updates. Close other software using the watch. Connect a data-capable USB cable and select file transfer / MTP or USB mass storage if offered. Connect only one Garmin at a time. A mounted Garmin removable volume takes priority over MTP.
 4. Launch `.\wristquay.exe`. Select **Refresh**, then **Back up**. Keep the original values and the backup until you have checked the result.
 5. Under **Settings**, try one reversible change, such as the date format. Choose **Review changes**. This builds and validates the draft in memory.

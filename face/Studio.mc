@@ -16,13 +16,20 @@ class StudioApp extends Application.AppBase {
 
 class StudioFace extends WatchUi.WatchFace {
     const accent = 0x@COLOR@;
-    const dark = 0x@DARK@;
+    const inkColor = 0x@INK@;
+    const cardStyle = @CARDS@;
+    const zoom = @SCALE@ / 100.0;
+    var xs = @XS@;
+    var ys = @YS@;
+    var shown = @SHOW@;
+    var shapes = @GLYPHS@;
+    var plate;
+
     const dim = 0x@DIM@;
     const style = @LAYOUT@;
     const sleepStyle = @AOD@;
     const rim = @SECONDS@;
     const thickness = @WIDTH@;
-    const shift = @SHIFT@;
     const twelve = @HOUR12@;
     const tinted = @TINT@;
     const dayFirst = @DAYFIRST@;
@@ -40,6 +47,7 @@ class StudioFace extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
+        plate = @PHOTO@;
         for (var i=0; i<60; i++) {
             var a = i * 0.104719755;
             var x = M.sin(a);
@@ -72,6 +80,22 @@ class StudioFace extends WatchUi.WatchFace {
     function digit(x,y,n,z,c) {
         var mask = masks[n];
         var w = sleeping ? 2 : (thickness*z).toNumber();
+        if(shapes!=null) {
+            var path=shapes[n];
+            color(c);
+            var pen=px(w);
+            ctx.setPenWidth(pen>0 ? pen : 1);
+            var x0=px(x+path[0]*z)+dx;
+            var y0=px(y+path[1]*z)+dy;
+            for(var k=2;k<path.size();k+=2) {
+                var x1=px(x+path[k]*z)+dx;
+                var y1=px(y+path[k+1]*z)+dy;
+                ctx.drawLine(x0,y0,x1,y1);
+                x0=x1;
+                y0=y1;
+            }
+            return;
+        }
         var a=x+5*z;
         var b=x+63*z;
         var mid=y+56*z;
@@ -91,7 +115,7 @@ class StudioFace extends WatchUi.WatchFace {
     }
     function hand(pos,len,w,c) {
         var t = pos*0.104719755;
-        line(233,214,233+M.sin(t)*len,214-M.cos(t)*len,w,c);
+        line(xs[0],ys[0],xs[0]+M.sin(t)*len*zoom,ys[0]-M.cos(t)*len*zoom,sleeping?w:w*zoom,c);
     }
     function sample() {
         for (var index=0; index<values.size(); index++) {values[index]="--";}
@@ -121,12 +145,13 @@ class StudioFace extends WatchUi.WatchFace {
     }
     function cell(x,y,k) {
         var idx=metrics[k];
-        if (!sleeping) {
+        if (!sleeping && cardStyle==0) {
             box(x-51,y-34,102,68,16,0x293533);
             box(x-50,y-32,100,65,15,0x101918);
         }
-        label(x,y-13,names[idx],sleeping ? dim : accent,G.FONT_XTINY);
-        label(x,y+12,values[idx],sleeping ? 0x798580 : 0xF5FFF9,G.FONT_TINY);
+        if (cardStyle==2 && !sleeping) {line(x-22,y+31,x+22,y+31,3,accent);}
+        label(x,y-14,names[idx],sleeping ? dim : accent,G.FONT_XTINY);
+        label(x,y+12,values[idx],sleeping ? 0x798580 : inkColor,G.FONT_TINY);
     }
     function onUpdate(dc) {
         ctx=dc;
@@ -143,62 +168,65 @@ class StudioFace extends WatchUi.WatchFace {
         dx=sleeping ? ((m%2==0)?-3:3) : 0;
         dy=sleeping ? ((m%4<2)?-3:3) : 0;
         if (!sleeping) {
-            circ(233,233,230,0x080E0F);
-            circ(233,233,201,0x1C2726);
-            circ(233,233,199,0x070D0E);
+            if(plate!=null){dc.drawBitmap(0,0,plate);}
+            else{circ(233,233,230,0x080E0F);}
+            if (rim!=2) {
             for (var i=0;i<60;i++) {
                 var t=ticks[i];
                 var lit=(rim==0 && i<=s)||(rim==1 && i==s);
                 var ink=lit ? (i==s ? 0xFFFFFF : accent) : (i%5==0 ? 0x83908E : 0x34403F);
                 line(t[0],t[1],t[2],t[3],(i%5==0||lit)?6:4,ink);
             }
+            }
         }
         var hh=twelve ? ((h+11)%12+1) : h;
-        var hi=sleeping ? 0x95A39D : 0xEFF8F3;
+        var hi=sleeping ? 0x95A39D : inkColor;
         var lo=tinted ? (sleeping ? dim : accent) : hi;
         var info=Gregorian.info(Time.now(),Time.FORMAT_SHORT);
         var day=info.day.format("%02d");
         var month=info.month.format("%02d");
         var date=dayFirst ? day+" / "+month : month+" / "+day;
         var details=!sleeping || sleepStyle==0;
-        if (details) {
+        if (details && shown[1]) {
             if (!sleeping) {
-                line(136,88,164,88,3,accent);
-                line(302,88,330,88,3,accent);
+                line(xs[1]-86,ys[1],xs[1]-65,ys[1],3,accent);
+                line(xs[1]+65,ys[1],xs[1]+86,ys[1],3,accent);
             }
-            label(233,88,date,hi,G.FONT_TINY);
+            label(xs[1],ys[1],date,hi,G.FONT_TINY);
         }
+        var cx=xs[0];
+        var cy=ys[0];
+        var z=zoom;
         if (style==0) {
-            pair(61,155+shift,hh,1.0,hi);
-            pair(253,155+shift,m,1.0,lo);
-            circ(233,192+shift,sleeping?2:6,lo);
-            circ(233,230+shift,sleeping?2:6,lo);
-            if(details){cell(123,324,0);cell(233,324,1);cell(343,324,2);}
+            pair(cx-172*z,cy-56*z,hh,z,hi);
+            pair(cx+20*z,cy-56*z,m,z,lo);
+            circ(cx,cy-19*z,sleeping?2:6*z,lo);
+            circ(cx,cy+19*z,sleeping?2:6*z,lo);
         } else if (style==1) {
-            pair(98,119+shift,hh,0.96,hi);
-            pair(98,249+shift,m,0.96,lo);
-            if(details){cell(315,155,0);cell(315,234,1);cell(315,313,2);}
+            z=z*0.96;
+            pair(cx-76*z,cy-124*z,hh,z,hi);
+            pair(cx-76*z,cy+12*z,m,z,lo);
         } else {
             if (!sleeping) {
                 for (var j=0;j<12;j++) {
                     var r=j*0.523598776;
-                    var u=M.sin(r);
-                    var v=-M.cos(r);
-                    line(233+u*92,214+v*92,233+u*103,214+v*103,4,0x566564);
+                    var u=M.sin(r)*z;
+                    var v=-M.cos(r)*z;
+                    line(cx+u*92,cy+v*92,cx+u*103,cy+v*103,4,inkColor);
                 }
             }
             hand((h%12)*5+m/12.0,57,sleeping?2:14,hi);
             hand(m,85,sleeping?2:9,lo);
             if (!sleeping && rim!=2) {hand(s,97,2,accent);}
-            circ(233,214,sleeping?3:12,lo);
-            if (!sleeping) {circ(233,214,6,0x152122);}
-            if(details){cell(100,214,0);cell(366,214,1);cell(233,342,2);}
+            circ(cx,cy,sleeping?3:12*z,lo);
+            if (!sleeping) {circ(cx,cy,6*z,0x152122);}
         }
-        if (!sleeping) {
-            var badge=twelve ? ((h<12)?"AM":"PM") : "24H";
-            if (rim!=2) {badge=badge+"   "+s.format("%02d");}
-            label(233,style==2?391:390,badge,accent,G.FONT_XTINY);
+        if (details) {
+            for(var field=2;field<=4;field++) {
+                if(shown[field]){cell(xs[field],ys[field],field-2);}
+            }
         }
+        if (!sleeping && twelve) {label(233,408,(h<12)?"AM":"PM",accent,G.FONT_XTINY);}
         ctx=null;
     }
 }

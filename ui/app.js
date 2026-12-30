@@ -1159,6 +1159,14 @@ function tools() {
 }
 /*STUDIO*/
 function render() {
+  $("#app").classList.toggle("editing", page === "studio");
+  if (page === "studio") {
+    const top = $(".inspector")?.scrollTop || 0;
+    $("#app").innerHTML = studio();
+    $(".inspector").scrollTop = top;
+    repaint();
+    return;
+  }
   const old = $("main")?.scrollTop || 0;
   document.documentElement.lang = lang;
   const menu = ["overview", "settings", "studio", "history", "diag", "tools"]
@@ -1212,17 +1220,16 @@ function render() {
     picker +
     '<div class="version">' +
     t("official") +
-    '<br>v3.1.0 &nbsp; / &nbsp; Windows</div></footer></aside><main><div class="content"><header><h1>' +
+    '<br>v3.2.0 &nbsp; / &nbsp; Windows</div></footer></aside><main><div class="content"><header><h1>' +
     t(page) +
     '</h1><div class="row">' +
     status +
     btn(t(isDemo() ? "exit" : "refresh"), "scan", isDemo() ? "x" : "refresh") +
     "</div></header>" +
     (model.message ? '<p class="message">' + esc(model.message) + "</p>" : "") +
-    { overview, settings: editor, history, tools, diag, studio }[page]() +
+    { overview, settings: editor, history, tools, diag }[page]() +
     "</div></main>";
   $("main").scrollTop = old;
-  if (page === "studio") repaint();
 }
 function go(name) {
   page = name;

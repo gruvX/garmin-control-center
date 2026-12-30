@@ -438,8 +438,8 @@ impl Engine {
     }
     fn perform(&mut self, a: Action) -> Result<Value> {
         match a.cmd.as_str() {
-            "studioList" | "studioSave" | "studioBuild" | "studioJava" | "studioSdk"
-            | "studioFolder" => return crate::studio::command(&a.cmd, a.design),
+            "studioList" | "studioOpen" | "studioSave" | "studioBuild" | "studioJava"
+            | "studioSdk" | "studioFolder" => return crate::studio::command(&a.cmd, a.design),
             "demo" | "scan" => {
                 self.demo = a.cmd == "demo";
                 return self.scan();
