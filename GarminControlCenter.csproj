@@ -8,7 +8,7 @@
     <AssemblyName>GarminControlCenter</AssemblyName>
     <Product>Garmin Control Center</Product>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
     <Deterministic>true</Deterministic>

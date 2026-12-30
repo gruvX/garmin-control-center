@@ -159,19 +159,42 @@ sealed class Settings
         return copy;
     }
 }
-record Descriptor(uint Unit, string Version, bool Import)
+record Descriptor(uint Unit, string Version, bool Import, string Name)
 {
     public const string Model = "fenix 9 Pro - inReach, 51mm";
+    public bool Original => Name == Model;
+    public bool Advanced => Original && Version == "8.26";
+    public bool Writable => Watch(Name) && Unit is not (0 or uint.MaxValue) && Version != "—";
+    public bool Allows(string key) => Original || key is "time" or "date" or "distance" or "speed" or "elev" or "temperature" or "weight" or "height";
+    static readonly string[] Families = ["fenix", "forerunner", "epix", "instinct", "venu", "vivoactive",
+        "vivomove", "vivosmart", "vivofit", "enduro", "marq", "tactix", "quatix", "descent",
+        "approach s", "approach j", "d2", "lily", "swim", "legacy", "fr ", "fr9", "fr7", "fr6", "fr5", "fr2"];
+    static string Normalize(string s) => s.ToLowerInvariant().Replace("ē", "e").Replace("í", "i").Replace("®", "").Replace("™", "").Trim();
+    static bool Watch(string name)
+    {
+        var normalized = Normalize(name);
+        if (normalized.StartsWith("garmin ", StringComparison.Ordinal)) normalized = normalized[7..].Trim();
+        return Families.Any(prefix => normalized.StartsWith(prefix, StringComparison.Ordinal));
+    }
+    public static bool IsCandidate(string? value) => value != null && (value.Contains("Garmin", StringComparison.OrdinalIgnoreCase) || Watch(value));
     public static Descriptor Parse(byte[] data)
     {
-        var doc = XDocument.Load(new MemoryStream(data)); var r = doc.Root!; var ns = r.Name.Namespace;
-        var m = r.Element(ns + "Model")!;
-        if (m.Element(ns + "Description")?.Value != Model) throw new InvalidDataException("Другая модель часов.");
+        if (data.Length > 4_194_304) throw new InvalidDataException("Слишком большой файл устройства.");
+        using var reader = System.Xml.XmlReader.Create(new MemoryStream(data), new System.Xml.XmlReaderSettings
+        { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4_194_304 });
+        var r = XDocument.Load(reader).Root ?? throw new InvalidDataException();
+        var ns = r.Name.Namespace;
+        if (r.Name.LocalName != "Device") throw new InvalidDataException("Нет описания Garmin.");
+        var m = r.Element(ns + "Model") ?? throw new InvalidDataException("Нет данных модели.");
+        var name = m.Element(ns + "Description")?.Value.Trim();
+        if (string.IsNullOrEmpty(name) || name.Length > 128 || name.Any(char.IsControl))
+            throw new InvalidDataException("Неверное имя модели.");
         var allow = r.Descendants(ns + "DataType").Where(t => t.Element(ns + "Name")?.Value == "FIT_TYPE_2")
             .Elements(ns + "File").Any(f => f.Element(ns + "TransferDirection")?.Value == "InputToUnit" &&
-            string.Equals(f.Element(ns + "Location")?.Element(ns + "Path")?.Value, "Garmin/NewFiles", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(f.Element(ns + "Location")?.Element(ns + "Path")?.Value.Replace('\\', '/').Trim('/'), "Garmin/NewFiles", StringComparison.OrdinalIgnoreCase) &&
             string.Equals(f.Element(ns + "Location")?.Element(ns + "FileExtension")?.Value, "FIT", StringComparison.OrdinalIgnoreCase));
-        var v = int.Parse(m.Element(ns + "SoftwareVersion")!.Value);
-        return new(uint.Parse(r.Element(ns + "Id")!.Value), $"{v / 100}.{v % 100:00}", allow);
+        var version = int.TryParse(m.Element(ns + "SoftwareVersion")?.Value, out var v) && v > 0 ? $"{v / 100}.{v % 100:00}" : "—";
+        uint.TryParse(r.Element(ns + "Id")?.Value, out var unit);
+        return new(unit, version, allow, name);
     }
 }

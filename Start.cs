@@ -20,6 +20,7 @@ static class Start
         if (!single) { MessageBox.Show("Garmin Control Center уже запущен. Открой окно на панели задач."); return 0; }
         var app = new Application();
         app.DispatcherUnhandledException += (s, e) => { e.Handled = true; MessageBox.Show("Операция прервана. " + (e.Exception is DeviceError or InvalidDataException ? e.Exception.Message : "Обнови данные и проверь доступ к устройству."), "Garmin Control Center"); };
+        Vault.Resume();
         return app.Run(new Center());
     }
 }
@@ -28,6 +29,7 @@ sealed class Fake : IStore
     public Dictionary<string, byte[]> FilesMap = new(StringComparer.OrdinalIgnoreCase);
     public bool Corrupt, FailRename;
     public void Dispose() { }
+    public bool HasDirectory(string path) => true;
     public bool Exists(string path) => FilesMap.ContainsKey(path);
     public byte[] Read(string path) => FilesMap[path];
     public string[] Files(string dir) => FilesMap.Keys.Where(k => k.StartsWith(dir + "\\")).Select(k => Path.GetFileName(k)).ToArray();
@@ -104,7 +106,7 @@ static class Test
         var invalid = (byte[])s.Raw.Clone(); invalid[90] ^= 1;
         Reject(() => new Settings(invalid)); Reject(() => new Settings(invalid[..30]));
         Reject(() => s.Patch(new Dictionary<string, int>() { { "bluetooth", 0 } })); Reject(() => s.Patch(new Dictionary<string, int>() { { "move", 3 } }));
-        var live = new Live(d, s, 1, 1, null, [], [], [], DateTime.Now);
+        var live = new Live(d, s, 1, 1, null, [], [], [], DateTime.Now, Clean: true, AppsAvailable: true);
         using var sim = new Fake(); sim.FilesMap["GarminDevice.xml"] = xml; sim.FilesMap[Usb.FileName] = s.Raw;
         Reject(() => Usb.Apply(sim, live with { Device = d with { Import = false } }, edits));
         sim.FilesMap[Usb.New] = s.Raw; Reject(() => Usb.Apply(sim, live, edits)); sim.Remove(Usb.New);
@@ -163,11 +165,73 @@ static class Test
         Reject(() => s.IsolateSwitch(new Settings(s.Patch(edits))));
         Assert(UsageSample.Read("01-01-2024 00:00:00 UTC\nScreen Brightness: Medium\nTime in Always On Mode: 00:01:36 (96 sec)")?.Value(8) == "00:01:36");
         Console.WriteLine("OK focus parser, byte preservation, calibration, failed rename rollback, backup and reconnect checks.");
+        Vault.Set("focus-sent", null);
+        const string testName = "Forerunner 965";
+        byte[] Metadata(string name, bool import = true) => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(xml)
+            .Replace(Descriptor.Model, name).Replace("<Device>", "<Device xmlns=\"http://www.garmin.com/xmlschemas/GarminDevice/v2\">")
+            .Replace("InputToUnit", import ? "InputToUnit" : "OutputFromUnit"));
+        foreach (var name in new[] { testName, "Garmin Venu 3", "vívoactive 5", "fēnix 7X", "epix Pro", "Instinct 2", "Enduro 3", "tactix 7", "MARQ Athlete", "quatix 7", "Approach S70", "D2 Mach 1", "Descent Mk3" })
+        {
+            var watch = Descriptor.Parse(Metadata(name));
+            Assert(watch.Name == name && watch.Writable && !watch.Advanced && !watch.Original);
+            Assert(watch.Import && !Descriptor.Parse(Metadata(name, false)).Import);
+            Assert(Settings.Schema.Count(o => watch.Allows(o.Key)) == 8 && !watch.Allows("depth"));
+        }
+        Assert(!Descriptor.Parse(Metadata("Edge 540")).Writable && !Descriptor.IsCandidate("Phone"));
+        var testRoot = Path.Combine(Vault.Home, "simulated", "GARMIN");
+        Directory.CreateDirectory(testRoot);
+        using var disk = new DiskStore(testRoot);
+        using var device = new Usb(new Connection(disk, "USB Drive", 1, 2, null));
+        disk.Upload("GarminDevice.xml", Metadata(testName));
+        Reject(() => disk.Read(@"..\outside.fit"));
+        Reject(() => disk.Upload(@"C:\outside.fit", s.Raw));
+        try { device.Scan(); throw new Exception("Missing FIT should yield basic info only."); }
+        catch (LimitedDevice info) { Assert(info.Info.Device.Name == testName); }
+        Directory.CreateDirectory(Path.Combine(testRoot, "Settings"));
+        disk.Upload(Usb.FileName, s.Raw);
+        var readOnly = device.Scan();
+        Assert(!readOnly.Clean && readOnly.Profile == null && !readOnly.AppsAvailable);
+        var basic = new Dictionary<string, int> { { "time", edits["time"] } };
+        Reject(() => Usb.Apply(device, readOnly, basic));
+        Directory.CreateDirectory(Path.Combine(testRoot, "NewFiles"));
+        var secondary = device.Scan();
+        Assert(secondary.Clean && !secondary.Interrupted && secondary.Transport == "USB Drive");
+        Reject(() => Usb.Install(device, secondary, face, old));
+        Reject(() => Usb.Apply(device, secondary, new() { { "depth", 0 } }));
+        Reject(() => Usb.Apply(device, secondary, new() { { "power", 1 } }));
+        disk.Upload(FocusData.FileName, original.Bytes);
+        Reject(() => FocusTransfer.Send(device, secondary with { Profile = original }, original, chosen));
+        Assert(disk.Read(FocusData.FileName).SequenceEqual(original.Bytes));
+        disk.Remove("GarminDevice.xml");
+        disk.Upload("GarminDevice.xml", Metadata(testName, false));
+        Reject(() => Usb.Apply(device, secondary, basic));
+        Reject(() => Usb.Apply(device, device.Scan(), basic));
+        disk.Remove("GarminDevice.xml");
+        disk.Upload("GarminDevice.xml", Metadata(testName));
+        Usb.Apply(device, secondary, basic);
+        Assert(new Settings(device.Read(Usb.New)).Values["time"] == basic["time"]);
+        Assert(device.Read(Usb.FileName).SequenceEqual(s.Raw));
+        Vault.Set("pending", null);
+        disk.Remove("GarminDevice.xml");
+        disk.Upload("GarminDevice.xml", Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(xml).Replace("12345", "12346")));
+        try { device.Scan(); throw new Exception("Mismatched ID accepted."); }
+        catch (LimitedDevice) { }
+        var originalHome = Vault.Home;
+        var originalBase = Vault.Base;
+        try
+        {
+            Vault.Base = Path.Combine(originalHome, "scopes");
+            Vault.Select(d); Vault.Set("draft", new Draft(d.Unit, basic));
+            Vault.Select(d with { Unit = 12346 });
+            Assert(Vault.Get<Draft>("draft") == null);
+            Vault.Select(d); Assert(Vault.Get<Draft>("draft")?.Unit == d.Unit);
+        }
+        finally { Vault.Home = originalHome; Vault.Base = originalBase; }
+        Console.WriteLine("OK 13 synthetic model names, missing FIT, removable storage, blocked writes, ID mismatch and separate device drafts.");
         if (preview)
         {
-            Vault.Set("focus-sent", null);
             var app = new Application();
-            new Center().PreviewPages(fakeLive with { Free = 12.5, Total = 32, Battery = 80 });
+            new Center().PreviewPages(fakeLive with { Free = 12.5, Total = 32, Battery = 80 }, secondary);
         }
     }
 }

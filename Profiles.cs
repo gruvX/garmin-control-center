@@ -232,7 +232,7 @@ static class FocusTransfer
     static void Check(IStore store, Live l, ProfileState basis)
     {
         var (meta, fit) = Usb.Identity(store);
-        if (meta != l.Device || meta.Unit != basis.Unit || meta.Version != basis.Version || basis.Version != "8.26" || !l.Data.Raw.SequenceEqual(fit.Raw)
+        if (!meta.Advanced || meta != l.Device || meta.Unit != basis.Unit || meta.Version != basis.Version || basis.Version != "8.26" || !l.Data.Raw.SequenceEqual(fit.Raw)
             || !store.Read(Name).SequenceEqual(basis.Bytes)) throw new DeviceError("Профиль изменился. Обнови данные и сверь черновик.");
         if (!SafeQueue(store) || Vault.Get<Pending>("pending") != null) throw new DeviceError("Дождись завершения импорта Garmin.");
     }
@@ -266,7 +266,7 @@ static class FocusTransfer
     public static void Recover(IStore s, FocusReceipt r)
     {
         var (dev, _) = Usb.Identity(s);
-        if (dev.Unit != r.Unit || dev.Version != r.Version) throw new DeviceError("Другая модель или прошивка. Восстановление остановлено.");
+        if (!dev.Advanced || dev.Unit != r.Unit || dev.Version != r.Version) throw new DeviceError("Другая модель или прошивка. Восстановление остановлено.");
         var saved = SnapshotOf(Vault.Read(r.Backup), r.Version)!;
         if (saved.Unit != dev.Unit || Vault.Hash(saved.Bytes) != r.Previous) throw new DeviceError("Не совпала резервная копия.");
         bool Match(string path, string hash) => s.Exists(path) && Vault.Hash(s.Read(path)) == hash;

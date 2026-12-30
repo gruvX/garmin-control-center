@@ -86,45 +86,77 @@ sealed partial class Center : Window
     readonly string[] pages = ["Обзор", "Настройки", "Циферблаты", "Диагностика", "История", "Экран и жесты", "Уведомления", "Питание", "Калибровка"];
     readonly string[] glyphs = ["\uE80F", "\uE713", "\uE917", "\uE9D9", "\uE81C", "\uE706", "\uEA8F", "\uE83E", "\uE9E9"];
     Snapshot? snap; Live? live;
-    Settings? Data => live?.Data ?? snap?.Data;
+    IdentityOnly? limited;
+    Descriptor? known;
+    Descriptor? Current => limited?.Device ?? live?.Device ?? known;
+    Settings? Data => limited != null ? null : live?.Data ?? snap?.Data;
+    bool Editable(Option option) => Data?.Editable(option) == true && Current?.Allows(option.Key) != false;
+    bool CanImport => canWrite && live!.Device.Import;
+    bool CanInstall => canWrite && live!.AppsAvailable;
+    readonly TextBlock watchName = T("Garmin", 14, FG, true);
+    readonly TextBlock connection = T("USB / MTP", 12, Dim);
+    void LoadWatch()
+    {
+        live = null; snap = null; state = null; sample = null; delta.Clear(); edits.Clear();
+        page = 0; scope = 1; topic = 2; from = 1; to = 0; pendingInfo = null;
+        known = Vault.Get<Descriptor>("device");
+        foreach (var f in Vault.Paths())
+        {
+            try
+            {
+                var copy = Vault.Read(f);
+                if (known != null && known.Unit != copy.Data.Unit) continue;
+                snap = copy;
+                break;
+            }
+            catch { }
+        }
+        InitProfiles(); LoadDraft();
+        report = Vault.Get<Report>("last")?.Message ?? "";
+    }
     bool busy = false, writing = false; int page = 0;
     Dictionary<string, int> edits = new();
     string report = ""; string? pendingInfo;
     bool pendingFile => File.Exists(Path.Combine(Vault.Work, "pending.dpapi"));
+    // Native dialogs pump the dispatcher. Do not change the active watch while confirming an operation.
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool IsWindowEnabled(IntPtr handle);
     public Center()
     {
-        Title = "Garmin Control Center  •  1.1.1  •  Неофициальная версия"; FontFamily = new("Segoe UI"); Background = B(Bg); Foreground = B(FG);
+        Title = "Garmin Control Center  •  1.2.0  •  Неофициальная версия"; FontFamily = new("Segoe UI"); Background = B(Bg); Foreground = B(FG);
         Width = Math.Min(1150, SystemParameters.WorkArea.Width); Height = Math.Min(830, SystemParameters.WorkArea.Height);
         MinWidth = 950; MinHeight = 620; WindowStartupLocation = WindowStartupLocation.CenterScreen; UseLayoutRounding = true;
         var brand = Row(Dial(40), Gap(10), Stack(T("GARMIN", 15, FG, true), T("Control Center", 13, Dim)));
         var side = new DockPanel { LastChildFill = true };
-        var bottom = Stack(Rule(), T("fēnix 9 Pro", 15, FG, true), Gap(3), T("inReach   /   51 мм", 12, Dim), Gap(16), Btn("Garmin Express", () => Open(@"C:\Program Files (x86)\Garmin\Express\express.exe")));
+        var bottom = Stack(Rule(), watchName, Gap(3), connection, Gap(16), Btn("Garmin Express", () => Open(@"C:\Program Files (x86)\Garmin\Express\express.exe")));
         DockPanel.SetDock(bottom, Dock.Bottom); side.Children.Add(bottom);
         side.Children.Add(new ScrollViewer { Content = Stack(brand, Gap(22), menu), VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         var shell = new DockPanel();
         var header = Stack(Split(Stack(status, Gap(3), last), actions), Gap(9), note, Rule());
         DockPanel.SetDock(header, Dock.Top); shell.Children.Add(header); scroll.Content = body; shell.Children.Add(scroll);
         Content = Split(new Border { Background = B("#16191E"), Padding = new(16, 25, 16, 24), Child = side, BorderThickness = new(0, 0, 1, 0), BorderBrush = B(Line) }, new Border { Padding = new(26, 20, 20, 12), Child = shell }, 206, true);
-        foreach (var f in Vault.Paths()) { try { snap = Vault.Read(f); break; } catch { } }
-        InitProfiles(); LoadDraft();
-        report = Vault.Get<Report>("last")?.Message ?? "";
+        LoadWatch();
         Draw(); Loaded += async (_, _) => { await Refresh(); timer.Start(); };
-        timer.Tick += async (_, _) => { if (!busy) await Refresh(false); };
+        timer.Tick += async (_, _) => { if (!busy && IsEnabled && new System.Windows.Interop.WindowInteropHelper(this).Handle != IntPtr.Zero && System.Windows.Input.Mouse.LeftButton != MouseButtonState.Pressed && IsWindowEnabled(new System.Windows.Interop.WindowInteropHelper(this).Handle)) await Refresh(false); };
         Closing += (_, e) => { if (writing) { e.Cancel = true; MessageBox.Show("Дождись завершения операции."); } else timer.Stop(); };
     }
     record Report(string Message);
     void LoadDraft()
     {
         edits.Clear(); var d = Vault.Get<Draft>("draft"); if (d != null && Data?.Unit == d.Unit)
-            foreach (var o in Settings.Schema) if (Data.Editable(o) && d.Changes.TryGetValue(o.Key, out var v) && o.Accept(v) && Data.Values[o.Key] != v) edits[o.Key] = v;
+            foreach (var o in Settings.Schema) if (Editable(o) && d.Changes.TryGetValue(o.Key, out var v) && o.Accept(v) && Data.Values[o.Key] != v) edits[o.Key] = v;
     }
     void SaveDraft() { if (Data != null) Vault.Set("draft", edits.Count == 0 ? null : new Draft(Data.Unit, edits)); }
     public void Go(int i) { page = i; Draw(); scroll.ScrollToTop(); }
     void Draw()
     {
+        watchName.Text = Current?.Name ?? "Garmin";
+        connection.Text = limited?.Kind ?? live?.Transport ?? (snap == null ? "USB / MTP" : "Локальная копия");
         menu.Children.Clear();
         foreach (int i in new[] { 0, 5, 6, 7, 1, 2, 3, 4, 8 })
         {
+            if (Current?.Original == false && i is 5 or 6 or 7 or 8) continue;
+            if (limited != null && i != 0) continue;
             int n = i; var b = Btn("", () => Go(n)); var c = n == page ? Accent : Dim;
             var ico = T(glyphs[n], 17, c); ico.FontFamily = new("Segoe Fluent Icons"); ico.Width = 29;
             b.Content = Row(ico, T(pages[n], 14, c, n == page)); b.HorizontalContentAlignment = HorizontalAlignment.Left;
@@ -133,20 +165,40 @@ sealed partial class Center : Window
         }
         body.Children.Clear(); body.Margin = new(0, 0, 10, 25);
         body.Children.Add(T(pages[page], 29, FG, true)); body.Children.Add(Gap(17));
-        if (Data == null) { Add(Card(T("Для первого чтения подключи fēnix по USB в режиме передачи файлов."))); return; }
+        if (limited is { } info)
+        {
+            Add(Card(Stack(T(info.Device.Name, 25, FG, true), Gap(10), T(info.Reason, 15, Accent), Gap(5),
+                T("Доступна информация об устройстве. Редактор, установка и резервное копирование отключены.", 14, Dim))));
+            Add(Tiles(Metric("Прошивка", info.Device.Version, info.Kind),
+                Metric("Батарея", info.Battery is int n ? n + " %" : "—", "заряд"),
+                Metric("Память", info.Size > 0 ? $"{info.Free:0.0} ГБ" : "—", "свободно")));
+            return;
+        }
+        if (Data == null)
+        {
+            Add(Card(Stack(T("Подключи часы Garmin", 20, FG, true), Gap(8),
+            T("Используй USB-кабель с передачей данных. Поддерживаются режим MTP и съёмный диск с папкой GARMIN. Закрой Garmin Express после завершения обновлений.", 14, Dim)))); return;
+        }
         if (page == 0) Overview(); else if (page == 1) Editor(); else if (page == 2) Faces(); else if (page == 3) Diagnostics(); else if (page == 4) History(); else ProfilesPage();
     }
     // Render documentation from the synthetic test store without opening a USB connection.
-    internal void PreviewPages(Live example)
+    internal void PreviewPages(Live example, Live secondary)
     {
         live = example;
+        known = example.Device;
         Header("Демонстрация  ·  fēnix 9 Pro", "Тестовые данные. Часы не подключены.", true);
         last.Text = "Прошивка 8.26   ·   USB / MTP";
         var panel = (FrameworkElement)Content;
         var size = new Size(1140, 850);
         Directory.CreateDirectory("docs");
-        foreach (var (index, name) in new[] { (0, "overview"), (1, "settings") })
+        foreach (var (index, name) in new[] { (0, "overview"), (1, "settings"), (0, "multimodel") })
         {
+            if (name == "multimodel")
+            {
+                live = secondary; known = secondary.Device;
+                Header("Демонстрация  ·  " + known.Name, "Тестовые данные. Часы не подключены.", true);
+                last.Text = "Пример подключения   ·   USB Drive";
+            }
             Go(index);
             panel.Measure(size); panel.Arrange(new Rect(size)); panel.UpdateLayout();
             var render = new RenderTargetBitmap(1140, 850, 96, 96, PixelFormats.Pbgra32);
@@ -162,20 +214,26 @@ sealed partial class Center : Window
     void Header(string title, string msg, bool good = false)
     {
         status.Text = "●   " + title; status.Foreground = B(good ? Mint : Accent);
-        last.Text = live != null ? $"Чтение с часов   ·   {live.At:HH:mm:ss}" : snap != null ? $"Локальная копия   ·   {snap.Time:dd.MM.yyyy  HH:mm}" : "Ожидание подключения";
+        last.Text = limited != null ? limited.Kind : live != null ? $"Чтение с часов   ·   {live.At:HH:mm:ss}" : snap != null ? $"Локальная копия   ·   {snap.Time:dd.MM.yyyy  HH:mm}" : "Ожидание подключения";
         note.Text = msg; note.Visibility = string.IsNullOrEmpty(msg) ? Visibility.Collapsed : Visibility.Visible;
         actions.Children.Clear(); actions.Children.Add(Btn("Обновить", async () => await Refresh(), false, !busy)); actions.Children.Add(Gap(8));
         actions.Children.Add(Btn("Создать копию", async () => await FullBackup(), false, !busy && live != null));
     }
     async Task Refresh(bool force = true)
     {
-        if (busy) return; busy = true; var prev = live;
+        if (busy) return; busy = true; var prev = live; body.IsEnabled = menu.IsEnabled = false;
         if (force) Header("Проверяю USB…", ""); bool redraw = false;
         try
         {
             var found = await Task.Run(() => { using var u = new Usb(); return u.Scan(); });
-            if (snap != null && snap.Data.Unit != found.Data.Unit) throw new DeviceError("Это другие часы");
-            bool changed = prev == null || !found.Data.Raw.SequenceEqual(prev.Data.Raw) || found.Queue.Length != prev.Queue.Length || prev.Clean != found.Clean;
+            limited = null;
+            if (known != found.Device || Vault.Home != Vault.Folder(found.Device))
+            {
+                Vault.Select(found.Device);
+                LoadWatch();
+                prev = null;
+            }
+            bool changed = prev == null || !found.Data.Raw.SequenceEqual(prev.Data.Raw) || found.Queue.Length != prev.Queue.Length || prev.Clean != found.Clean || prev.AppsAvailable != found.AppsAvailable || !prev.Apps.SequenceEqual(found.Apps) || prev.Transport != found.Transport;
             var profileChanged = ProcessProfile(found);
             changed |= profileChanged || prev?.Interrupted != found.Interrupted;
             if (changed && (snap == null || !snap.Data.Raw.SequenceEqual(found.Data.Raw) || profileChanged))
@@ -195,16 +253,23 @@ sealed partial class Center : Window
             }
             if (changed) { LoadDraft(); SaveDraft(); }
             redraw = force || changed;
-            busy = false; Header("Подключено   /   USB", pendingInfo ?? (found.Device.Import ? "" : "Прошивка не объявила приём настроек. Доступно чтение."), true);
+            busy = false; Header("Подключено   ·   " + found.Transport, pendingInfo ??
+                (!found.Device.Writable ? "Модель не проверена. Доступны чтение и локальные копии." : !found.Device.Import ? "Прошивка не объявила приём настроек FIT." : ""), true);
+        }
+        catch (LimitedDevice ex)
+        {
+            live = null; limited = ex.Info; page = 0; busy = false; redraw = true;
+            Header("Garmin   ·   Только сведения", "", true);
         }
         catch (Exception e)
         {
-            live = null; busy = false; redraw = force || prev != null;
+            live = null; busy = false; redraw = force || prev != null || limited != null;
+            limited = null;
             if (e is DeviceError && e.Message == "Нет USB") ObserveUnplug();
             var state = e is DeviceError ? e.Message : e is InvalidDataException ? "Ошибка проверки FIT" : "USB недоступен";
             Header(state, state == "Нет USB" ? "Автопоиск включён. Черновики хранятся на компьютере." : state.Contains("USB") ? "Если Express устанавливает карты, дождись окончания. Повторю чтение автоматически." : "Запись заблокирована. Открыта локальная копия.");
         }
-        finally { busy = false; if (redraw) Draw(); }
+        finally { busy = false; body.IsEnabled = menu.IsEnabled = true; if (redraw) Draw(); }
     }
     async Task Act(string title, Func<string> work, bool refresh = true)
     {
@@ -238,17 +303,25 @@ sealed partial class Center : Window
     }
     void Overview()
     {
-        var s = Data!; var count = Settings.Schema.Count(s.Editable);
-        var intro = Stack(T("USB    /    51 MM    /    AMOLED", 12, Accent, true), Gap(6), T("fēnix 9 Pro", 32, FG, true), Gap(4),
-            T($"inReach   ·   {s.Show("time")}   ·   {s.Show("wrist")} запястье".Replace("Левое", "левое").Replace("Правое", "правое"), 14, Dim), Gap(16),
-            T(live == null ? "Настройки доступны из сохранённой копии. Черновик можно подготовить без USB." : live.Device.Import ? "Прошивка объявила приём файла настроек через USB. После импорта программа сверит значения." : "Для этой прошивки доступно только чтение.", 14),
+        var s = Data!; var count = Settings.Schema.Count(Editable);
+        var intro = Stack(T((live?.Transport ?? "Локальная копия") + "    /    ПО " + (Current?.Version ?? "—"), 12, Accent, true), Gap(6), T(Current?.Name ?? "Garmin", 26, FG, true), Gap(4),
+            T($"{s.Show("time")}   ·   {s.Show("wrist")} запястье".Replace("Левое", "левое").Replace("Правое", "правое"), 14, Dim), Gap(16),
+            T(live == null ? "Настройки доступны из сохранённой копии. Черновик можно подготовить без USB." : CanImport ? "Прошивка объявила приём файла настроек через USB. После импорта программа сверит значения." : "Для этой прошивки доступно только чтение.", 14),
             Gap(18), Row(Btn(edits.Count == 0 ? "Настроить часы" : "Открыть черновик", () => Go(1), true), Gap(10), Btn("Циферблаты", () => Go(2))));
         intro.VerticalAlignment = VerticalAlignment.Center;
-        var hero = Card(Split(intro, Stack(Dial(204), Gap(6), new TextBlock { Text = "FĒNIX  ·  51 MM", FontSize = 10, Foreground = B(Dim), HorizontalAlignment = HorizontalAlignment.Center }), 235), 24);
+        var hero = Card(Split(intro, Stack(Dial(204), Gap(6), new TextBlock { Text = "GARMIN   /   USB", FontSize = 10, Foreground = B(Dim), HorizontalAlignment = HorizontalAlignment.Center }), 235), 24);
         hero.Background = new LinearGradientBrush(B("#1A1E24").Color, B("#2D221B").Color, 12); Add(hero);
         Add(Tiles(Metric("Параметры", $"{count} из {s.Values.Count}", "доступно в редакторе"), Metric("Профиль сна", $"{s.Show("sleep")} – {s.Show("wake")}", "базовое расписание"),
             live is { Total: > 0 } ? Metric("Память", $"{live.Free:0.0} ГБ", $"свободно из {live.Total:0.0} ГБ") : Metric("Контроль FIT", "Пройден", $"{s.Messages} записей в файле")));
         if (pendingFile || report != "") Add(Card(T(pendingInfo ?? (pendingFile ? "После импорта подключи часы повторно для проверки." : report), 14, Accent, true)));
+        if (Current?.Original == false)
+        {
+            Head("Возможности устройства");
+            Add(Card(Stack(T(CanImport ? "Импорт FIT 2 доступен после подтверждения" : "Передача настроек недоступна", 16, FG, true), Gap(7),
+                T("Доступны только распознанные форматы и единицы. Расширенные профили экрана, уведомлений и питания для этой модели не проверены.", 14, Dim),
+                Gap(8), T(CanInstall ? "Можно передать свой файл Connect IQ." : "Установка PRG недоступна.", 14, CanInstall ? Mint : Dim))));
+            return;
+        }
         Head("Что требует внимания");
         if (s.Values.GetValueOrDefault("depth") == 1)
         {
@@ -263,7 +336,7 @@ sealed partial class Center : Window
         var box = new ComboBox { ItemsSource = labels, Width = width, SelectedIndex = current, Padding = new(9, 6, 9, 6), FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Foreground = B("#14171B") };
         box.SelectionChanged += (_, _) => { if (box.SelectedIndex >= 0) change(box.SelectedIndex); }; return box;
     }
-    bool canWrite => live is { Clean: true, Interrupted: false } && !pendingFile && !focusWaiting;
+    bool canWrite => live is { Clean: true, Interrupted: false, Device.Writable: true } && !pendingFile && !focusWaiting;
     void Editor()
     {
         var s = Data!;
@@ -272,14 +345,14 @@ sealed partial class Center : Window
         var dry = Btn("Проверить файл", () => Preview()); void Update()
         {
             summary.Text = edits.Count == 0 ? "Нет изменений" : $"В черновике: {edits.Count}";
-            send.IsEnabled = edits.Count > 0 && canWrite && live!.Device.Import;
+            send.IsEnabled = edits.Count > 0 && CanImport;
             clear.IsEnabled = dry.IsEnabled = edits.Count != 0;
         }
         Update();
         string caption = pendingFile ? "Файл ожидает проверки. Повторно подключи часы после обработки." : live == null ?
-            "Сохраняю черновик на ПК. Для передачи нужен доступ по USB." : !canWrite ? "Сначала заверши текущую передачу и проверку." : !live.Device.Import ? "Эта прошивка не объявила приём настроек." : "Экспериментальный импорт. Перед записью будет создана копия. Успех проверяется при следующем подключении.";
+            "Сохраняю черновик на ПК. Для передачи нужен доступ по USB." : !canWrite ? "Запись недоступна. Проверь совместимость часов и очередь импорта." : !live.Device.Import ? "Эта прошивка не объявила приём настроек." : "Экспериментальный импорт. Перед записью будет создана копия. Успех проверяется при следующем подключении.";
         Add(Card(Stack(Split(summary, Row(clear, Gap(8), dry, Gap(8), send)), Gap(8), T(caption, 13, Dim)), 16));
-        foreach (var group in Settings.Schema.Where(s.Editable).GroupBy(o => o.Group))
+        foreach (var group in Settings.Schema.Where(Editable).GroupBy(o => o.Group))
         {
             var list = Stack(T(group.Key, 17, Accent, true));
             foreach (var o in group)
@@ -314,7 +387,7 @@ sealed partial class Center : Window
     }
     async Task Send()
     {
-        if (!canWrite || live is not { } l || !l.Device.Import || edits.Count == 0) return;
+        if (!CanImport || live is not { } l || !l.Device.Import || edits.Count == 0) return;
         var delta = new Dictionary<string, int>(edits); l.Data.Patch(delta);
         var lines = string.Join("\n", delta.Select(kv => Settings.For(kv.Key).Name + "   " + l.Data.Show(kv.Key) + " → " + Settings.For(kv.Key).Show(kv.Value)));
         if (MessageBox.Show(this, lines + "\n\nЧасы получат полную копию текущего Settings.fit с этими правками через Garmin/NewFiles. Импорт изменённых файлов экспериментальный. Прошивка может проигнорировать или переопределить значения. Исходная копия сохраняется на ПК. Передать файл?", "Проверка изменений", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
@@ -323,15 +396,15 @@ sealed partial class Center : Window
     void Faces()
     {
         Add(Card(Stack(T("Установка файла Connect IQ", 17, FG, true), Gap(8),
-            T("Выбери доверенный файл .prg для fēnix 9 Pro inReach 51 мм. Программа проверяет передачу, но не подлинность, совместимость или запуск циферблата.", 14, Dim), Gap(14),
-            Btn("Выбрать файл .prg", async () => await Install(), true, canWrite))));
+            T($"Выбери доверенный файл .prg для {Current?.Name ?? "своей модели"}. Программа проверяет передачу, но не подлинность, совместимость или запуск циферблата.", 14, Dim), Gap(14),
+            Btn("Выбрать файл .prg", async () => await Install(), true, CanInstall))));
         if (live == null) { Add(T("Подключи часы по USB, чтобы увидеть установленные файлы.", 14, Dim)); return; }
         Head("Приложения на часах");
         Add(Card(T(live.Apps.Length == 0 ? "Файлы .prg не найдены." : string.Join("\n", live.Apps.Order()), 14, Dim)));
     }
     async Task Install()
     {
-        if (!canWrite || live is not { } l) return;
+        if (!CanInstall || live is not { } l) return;
         var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Connect IQ (*.prg)|*.prg", CheckFileExists = true };
         if (dialog.ShowDialog(this) != true) return;
         var path = dialog.FileName;
@@ -351,7 +424,7 @@ sealed partial class Center : Window
         var d = Stack(T("Считанные параметры", 17, Accent, true));
         void Pair(string k, string v) { d.Children.Add(Rule()); d.Children.Add(Split(T(k), T(v, 14, FG, true))); }
         if (s.Russian) Pair("Язык", "Русский");
-        foreach (var o in Settings.Schema.Where(o => !o.Edit && s.Values.ContainsKey(o.Key))) Pair(o.Name, s.Show(o.Key));
+        foreach (var o in Settings.Schema.Where(o => !Editable(o) && s.Values.ContainsKey(o.Key))) Pair(o.Name, s.Show(o.Key));
         Pair("Импорт FIT 2", live == null ? "Нужно чтение USB" : live.Device.Import ? "Объявлен устройством" : "Недоступен");
         Pair("Программы PRG", live == null ? "—" : live.Apps.Length.ToString());
         Pair("Файлы в очереди", live == null ? "—" : live.Queue.Length.ToString());
@@ -369,7 +442,7 @@ sealed partial class Center : Window
             Snapshot prev; try { prev = Vault.Read(path); } catch { Add(T("Не удалось прочитать одну из копий.", 13, Accent)); continue; }
             if (prev.Data.Unit != s.Unit) continue;
             var diff = Settings.Schema.Where(o => prev.Data.Values.ContainsKey(o.Key) && s.Values.ContainsKey(o.Key) && s.Values[o.Key] != prev.Data.Values[o.Key]).ToList();
-            var valid = diff.Where(o => s.Editable(o) && prev.Data.Editable(o)).ToList();
+            var valid = diff.Where(o => Editable(o) && prev.Data.Editable(o)).ToList();
             var box = Stack(Split(T(prev.Time.ToString("dd.MM.yyyy   ·   HH:mm:ss"), 16, FG, true), Badge(prev.Count > 1 ? $"{prev.Count} файлов" : "Settings.fit")), Gap(8),
                 T(prev.Profiles > 0 ? $"Профили с верной CRC: {prev.Good} из {prev.Profiles}" : "Снимок системных параметров", 13, Dim));
             if (diff.Count == 0) { box.Children.Add(Gap(6)); box.Children.Add(T("Среди сравнимых полей отличий нет.", 13, Dim)); }

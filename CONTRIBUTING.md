@@ -7,7 +7,8 @@ Please use [Issues](https://github.com/gruvX/garmin-control-center/issues) in En
 ## Code layout
 
 - `Fit.cs` parses the device descriptor and FIT records, validates checksums and edits known fields.
-- `Device.cs` implements MTP transfer, snapshots and reconnect checks.
+- `Transport.cs` discovers MTP devices and removable drives.
+- `Device.cs` handles identity checks, staging, snapshots and reconnect checks.
 - `Profiles.cs` handles profile parsing, calibration, transfer and recovery.
 - `Center.cs` and `ProfilePages.cs` contain the WPF interface.
 - `Start.cs` includes the application entry point and synthetic self-tests.
