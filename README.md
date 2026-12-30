@@ -12,18 +12,18 @@
 
 *Demo mode uses synthetic data. The titanium watch is an original illustration.*
 
-WristQuay is the new desktop app for Garmin Control Center. Connect one watch via **MTP or a removable USB drive** to see which settings it exposes. Work locally in English, Russian or Latvian without a Garmin account. The app starts in your Windows display language.
+**Version 3.0 runs as a single Rust executable on Windows x64.** No .NET installation or companion process is required for watch access. Connect one watch via **MTP or a removable USB drive** to see which settings it exposes. Work locally in English, Russian or Latvian without a Garmin account. The app starts in your Windows display language.
 
 > [!TIP]
 > **Try it without a watch.** Extract the whole release ZIP, open PowerShell in that folder and run `.\wristquay.exe --demo`. Select **Edit settings → Units → Imperial → Review changes** to see each original value and the proposed replacement. Watch transfers are disabled in demo mode.
 
 > [!IMPORTANT]
-> Device writes are experimental. Version 2.0 was tested with simulated devices. A successful USB transfer does not guarantee that the firmware will import a setting. Check the result on the watch.
+> Device writes are experimental. Version 3.0 was tested with simulated devices. A successful USB transfer does not guarantee that the firmware will import a setting. Check the result on the watch.
 
 ## First connection
 
-1. Install the [Microsoft .NET 10 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Choose **Desktop Runtime**, which includes WPF. The main window also needs the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/).
-2. Get the ZIP from [Releases](https://github.com/gruvX/garmin-control-center/releases/latest), compare its SHA-256 with the published checksum, then extract the whole archive. The executable is unsigned.
+1. Use Windows x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). If the runtime is already present, skip installation.
+2. Download **WristQuay-3.0.0-win-x64.zip** from [Releases](https://github.com/gruvX/garmin-control-center/releases/latest), check its SHA-256 against **SHA256SUMS.txt** and extract it to a new folder. Close older versions. The app is unsigned.
 3. Finish any Garmin Express updates. Close other software using the watch. Connect a data-capable USB cable and select file transfer / MTP or USB mass storage if offered. Connect only one Garmin at a time. A mounted Garmin removable volume takes priority over MTP.
 4. Launch `.\wristquay.exe`. Select **Refresh**, then **Back up**. Keep the original values and the backup until you have checked the result.
 5. Under **Settings**, try one reversible change, such as the date format. Choose **Review changes**. This builds and validates the draft in memory.
@@ -35,9 +35,11 @@ The editor displays supported fields found on the connected watch. Each watch ha
 
 ## Inside the app
 
-**Rust** runs the desktop window, handles commands and independently parses FIT records, validates checksums and computes byte changes. The interface uses locally embedded HTML, CSS and JavaScript rendered by WebView2. Before a settings transfer, the Windows adapter rereads the source and computes the change independently. A mismatch stops the operation.
+**One executable** · The Rust process communicates directly with Windows Portable Devices for MTP and uses native file operations for removable USB drives. The editor, profiles, device tools and calibration share the same window. WebView2 renders the embedded HTML, CSS and JavaScript. No server, .NET runtime, Rust installation or separate adapter folder is needed to run it.
 
-**Windows adapter** · The bundled .NET 10 component handles USB, Windows data protection and the classic advanced tools. Close the classic window to return to the dashboard. Keep the `adapter` folder next to `wristquay.exe`. Both versions use the same local backup directory. Run one version at a time.
+**Before transfer** · Rust checks the device identity, settings source and import queue. It validates each edited field, recalculates the FIT checksum and parses the result again. The app saves the original and verifies the uploaded bytes before staging the import.
+
+**Upgrading from 2.x** · The same Windows account can read existing DPAPI-protected ZIP snapshots and saved drafts. Leave your application data folder in place. The history view shows the latest eight snapshots and can expand to 100. A restored selection is a draft until you review and confirm it.
 
 ## What you can do
 
@@ -46,8 +48,8 @@ The editor displays supported fields found on the connected watch. Each watch ha
 | Overview | Read firmware, battery and storage where available. Check the import queue and selected error logs. | Reads the reported model and checks the device ID against the FIT file when available. |
 | Settings | Inspect up to 32 known fields. Edit up to 26 fields or 27 on the original fēnix model, preview a draft and validate its checksum. | A depth-unit change was verified on hardware during development. Treat writes as experimental. The public build was tested with simulated transfers. |
 | Backups | Save local encrypted copies of settings, sport profiles and selected app settings. Prepare changes offline. | Tied to the Windows user. No full-device restore or cloud sync. |
-| Display and notifications | Inspect compatible format 44 profiles. The original model also supports brightness and timeout drafts. | Direct profile writes are **off by default**. Only fēnix 9 Pro inReach 51 mm, firmware 8.26, format 44. See below. |
-| Power | Inspect usage statistics when available. Prepare an economical display preset. | Where supported, the battery-saver switch requires a successful off → on → off calibration. |
+| Display and notifications | Inspect compatible format 44 profiles. Brightness and timeout drafts are available on the original model with firmware 8.26. | Direct profile writes are **off by default**. Only fēnix 9 Pro inReach 51 mm, firmware 8.26, format 44. See below. |
+| Power | Inspect usage statistics when available. Prepare a low-brightness draft or calibrate battery saver on supported watches. | Where supported, the battery-saver switch requires a successful off → on → off calibration. |
 | Connect IQ | List installed PRG filenames and transfer a local watch face. | Only use trusted files built for this model. Byte verification cannot establish compatibility or authenticity. |
 
 ## Compatibility
@@ -62,9 +64,7 @@ The editor displays supported fields found on the connected watch. Each watch ha
 
 The family matcher includes fēnix, Forerunner, Venu, vívoactive, epix, Instinct, Enduro, MARQ, tactix, quatix, Approach S, D2 and Descent, among others. This is **experimental recognition**, not hardware certification. Tests use synthetic names and files, including the example below. Only the original fēnix model has prior hardware evidence. No Bluetooth-only connection, iOS permissions, maps, firmware installation or dive-algorithm changes.
 
-*Classic adapter view in a simulated session.*
-
-![Simulated second watch with an eight-field editor and model-specific availability](docs/multimodel.png)
+![Calibration in the built-in device tools, shown in demo mode](docs/tools.png)
 
 ## Language
 
@@ -88,13 +88,13 @@ The [Garmin FIT profile](https://github.com/garmin/fit-csharp-sdk/blob/main/Dyna
 
 The app checks the saved source against the connected watch, validates FIT checksums and checks for pending transfers. When the firmware advertises FIT type 2 input, it stages a checked copy under `GARMIN/NewFiles`. The watch decides whether to import it after disconnect. A successful transfer alone does not establish that the watch accepted a setting. Verify the watch display and behavior before relying on a change.
 
-**Experimental profiles.** The app interprets an undocumented file, `Settings/FocusSettings.bin`. It can check a draft in memory by default. Launching `.\adapter\GarminControlCenter.exe --experimental-profiles` also enables a confirmation step for direct replacement on supported firmware. This can reset a profile or interrupt notifications. Only use it if you accept that risk. Hardware behavior remains unverified. AOD, gesture and notification controls require a matching local calibration. Change just one setting on the watch between readings. Ambiguous changes stay locked. Calibration is specific to the watch, profile and firmware.
+**Experimental profiles.** The app interprets an undocumented file, `Settings/FocusSettings.bin`. It can check a draft in memory by default. Launching `.\wristquay.exe --experimental-profiles` also enables a confirmation step for direct replacement on supported firmware. This can reset a profile or interrupt notifications. Only use it if you accept that risk. To verify after a direct profile transfer, unplug USB, select **Refresh** while disconnected, reconnect the watch, then refresh again. Hardware behavior remains unverified. AOD, gesture and notification controls require a matching local calibration. Change just one setting on the watch between readings. Ambiguous changes stay locked. Calibration is specific to the watch, profile and firmware.
 
 **Watch faces.** Under **Device tools → Watch faces**, select a local `.prg` (1,024–10,000,000 bytes). Use a short ASCII name starting with a letter or digit, with optional hyphens or underscores. The app saves the previous file locally before replacing a same-name program. No watch faces or signing keys are bundled.
 
 ## Privacy and troubleshooting
 
-- Watch data stays on this PC. Backups and drafts under `%LOCALAPPDATA%\GarminControlCenter\Devices` use Windows DPAPI for the current user. They may contain identifiers and personal settings. Treat them as private. The app has no telemetry. Opening the manual or Garmin Express launches external software.
+- Watch data stays on this PC. Backups and drafts under `%LOCALAPPDATA%\GarminControlCenter\Devices` use Windows DPAPI for the current user. They may contain identifiers and personal settings. Treat them as private. The app has no telemetry.
 - **No USB** — check that File Explorer sees the device, switch out of charging-only mode, close Garmin Express after updates, then refresh. If the watch appears only in charging mode, see [Garmin’s USB troubleshooting guide](https://support.garmin.com/en-US/?faq=Wkf9e0fPST0gP0KoM63DK9) and [MTP model list](https://support.garmin.com/en-US/?faq=CZqibgTHMb0dAYEaj2UiU7).
 - **Send disabled** — check the model, firmware, import support, pending operations and calibration. Allow the device to process its queue. Leave unknown files intact.
 - **Interrupted profile write** — reconnect the same watch and use the recovery control if offered. Keep the local backup. If verification fails, stop writing and record the error without sharing private files.
@@ -102,14 +102,14 @@ The app checks the saved source against the connected watch, validates FIT check
 
 ## Build and test
 
-Use Windows x64, stable Rust with the MSVC toolchain, Visual Studio C++ Build Tools, the Windows SDK and the .NET 10 SDK. Close other copies before running tests.
+Use Windows x64, stable Rust with the MSVC toolchain, Visual Studio C++ Build Tools and the Windows SDK. Close other copies before running tests.
 
 ```powershell
 .\build.ps1 -CheckUI
 .\target\release\wristquay.exe --demo
 ```
 
-The script restores locked dependencies, builds both components, tests FIT parsing and compares the two implementations on generated data in all three languages. The adapter tests include simulated USB failures, rollback and recalibration. `-CheckUI` also opens a hidden WebView2 window and exercises the editor through the review dialog. Omit it on a runner without a desktop. No watch is required.
+The build script tests the FIT parser, device identification, local encryption, import queue, profile recovery and calibration using synthetic fixtures. It builds the Rust application from locked dependencies and checks that the executable has no CLR header. The self-test covers all three languages. `-CheckUI` exercises the review dialog in a hidden WebView2 window. Omit it on a runner without a desktop. No watch is required.
 
 [Contributing](CONTRIBUTING.md) · [Component notices](THIRD-PARTY-NOTICES.md) · [Rust dependency licenses](RUST-NOTICES.txt)
 

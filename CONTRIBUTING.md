@@ -6,21 +6,19 @@ Please use [Issues](https://github.com/gruvX/garmin-control-center/issues) in En
 
 ## Interface translations
 
-The desktop strings live in `ui/app.js` in English, Russian and Latvian order. The embedded Languages.json catalog maps Russian source strings to English and Latvian translations, in that order. Keep placeholders, spaces and newlines intact. Use L.Get for labels and L.F for formatted values. Calibration and stored device data must stay independent of the UI language. The self-test checks formatting, language preferences, calibration and WPF pages without a connected watch.
+The desktop strings in `ui/app.js` use English, Russian and Latvian in that order. The `Languages.json` catalog maps Russian settings labels to their English and Latvian translations. Keep stored keys language independent.
 
 ## Code layout
 
-- `src/main.rs` hosts the embedded `ui/` interface and dispatches commands off the UI thread.
-- `src/engine.rs` manages session state and the local adapter protocol.
-- `src/fit.rs` parses FIT and computes an independent byte-level diff.
-- `Bridge.cs` verifies the editor output and connects it to the Windows subsystem.
-
-- `Fit.cs` parses the device descriptor and FIT records, validates checksums and edits known fields.
-- `Transport.cs` discovers MTP devices and removable drives.
-- `Device.cs` handles identity checks, staging, snapshots and reconnect checks.
-- `Profiles.cs` handles profile parsing, calibration, transfer and recovery.
-- `Center.cs` and `ProfilePages.cs` contain the WPF interface.
-- `Start.cs` includes the application entry point and synthetic self-tests.
+- `src/main.rs` hosts the embedded interface and dispatches messages to the Rust worker.
+- `src/engine.rs` manages sessions, editor state, review and confirmation.
+- `src/fit.rs` and `src/schema.json` parse, edit and recheck FIT settings.
+- `src/store.rs` and `src/wpd.rs` support removable volumes and MTP.
+- `src/device.rs` checks identity and handles transfers.
+- `src/vault.rs` handles Windows DPAPI, ZIP archives and saved drafts.
+- `src/profile.rs` validates profiles, calibration and recovery.
+- `src/desktop.rs` handles Windows dialogs and language selection.
+- `src/tests.rs` exercises simulated devices in isolated temporary folders.
 
 Reproduce problems using generated fixtures and the fake store where possible. Run the [build and self-test](README.md#build-and-test) locally before proposing changes. Never commit device exports or remove model checks to force compatibility.
 

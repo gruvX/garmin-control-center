@@ -136,6 +136,21 @@ function terrain() {
 }
 const visual = terrain() + watch();
 const D = {
+  usb: [
+    "Check the USB cable and close other watch apps.",
+    "Проверь USB и закрой другие программы, работающие с часами.",
+    "Pārbaudi USB un aizver citas pulksteņa lietotnes.",
+  ],
+  vault: [
+    "Cannot verify the local copy.",
+    "Не удалось проверить локальную копию.",
+    "Nevar pārbaudīt vietējo kopiju.",
+  ],
+  multiple: [
+    "Connect only one watch.",
+    "Подключи только одни часы.",
+    "Pievieno tikai vienu pulksteni.",
+  ],
   overview: ["Overview", "Обзор", "Pārskats"],
   settings: ["Settings", "Настройки", "Iestatījumi"],
   history: ["Backups", "Резервные копии", "Kopijas"],
@@ -180,18 +195,8 @@ const D = {
   power: ["Battery saver", "Энергосбережение", "Enerģijas taupīšana"],
   alerts: ["Notifications", "Уведомления", "Paziņojumi"],
   calibrate: ["Calibration", "Калибровка", "Kalibrēšana"],
-  help: [
-    "These tools open in a separate Windows module. Available actions depend on the watch and firmware.",
-    "Инструменты откроются в отдельном модуле Windows. Возможности зависят от модели и прошивки.",
-    "Rīki tiks atvērti atsevišķā Windows modulī. Iespējas atkarīgas no pulksteņa un programmaparatūras.",
-  ],
   busy: ["Working…", "Подожди…", "Uzgaidi…"],
   checking: ["Checking USB…", "Проверка USB…", "Pārbauda USB…"],
-  opened: [
-    "Close the tools window to return",
-    "Закрой окно инструментов для возврата",
-    "Aizver rīku logu, lai atgrieztos",
-  ],
   review: ["Review changes", "Проверить правки", "Pārbaudīt izmaiņas"],
   save: ["Save draft", "Сохранить", "Saglabāt"],
   discard: ["Reset", "Сбросить", "Atiestatīt"],
@@ -230,11 +235,6 @@ const D = {
     "Unavailable in this mode",
     "Недоступно в этом режиме",
     "Šajā režīmā nav pieejams",
-  ],
-  adapter: [
-    "Check the app folder and .NET 10 Desktop Runtime.",
-    "Проверь папку приложения и .NET 10 Desktop Runtime.",
-    "Pārbaudi lietotnes mapi un .NET 10 Desktop Runtime.",
   ],
   badtime: [
     "Bedtime and wake time must differ.",
@@ -344,9 +344,7 @@ function send(cmd, extra = {}) {
   if (request) return;
   request = cmd;
   document.body.classList.add("loading");
-  $("#notice").textContent = t(
-    cmd === "tools" ? "opened" : cmd === "scan" ? "checking" : "busy",
-  );
+  $("#notice").textContent = t(cmd === "scan" ? "checking" : "busy");
   $("#notice").className = "show";
   clearTimeout(noticeTimer);
   window.ipc.postMessage(JSON.stringify({ cmd, ...extra }));
@@ -384,6 +382,7 @@ window.receive = (reply) => {
   request = "";
   document.body.classList.remove("loading");
   $("#notice").className = "";
+  if (reply.language) lang = reply.language;
   if (reply.error) {
     if (["scan", "demo"].includes(last)) {
       model = { mode: "error", message: t(reply.error) };
@@ -402,6 +401,13 @@ window.receive = (reply) => {
       window.ipc.postMessage("rendered");
     return;
   }
+  if (r.mode === "profileSaved") {
+    model.profileDraft = { ...profileDraft };
+    profileDirty = false;
+    render();
+    toast(t("saved"));
+    return;
+  }
   if (r.mode === "saved") {
     model.draft = { ...edits };
     dirty = false;
@@ -410,7 +416,7 @@ window.receive = (reply) => {
   }
   if (r.mode === "cancelled") return;
   if (r.mode === "sent") {
-    model.send = false;
+    model.send = model.clean = model.direct = false;
     model.message = r.message;
     edits = {};
     dirty = false;
@@ -432,18 +438,22 @@ window.receive = (reply) => {
     model.version === r.version &&
     model.mode === r.mode;
   model = r;
+  profileDraft = { ...(r.profileDraft || {}) };
+  profileDirty = false;
   if (!keep || !dirty || !same) loadDraft(r.draft);
   else {
     loadDraft(edits);
     dirty = true;
   }
-  if (last === "demo" || blank() || last === "scan" || last === "tools") {
+  if (last === "demo" || blank() || last === "scan") {
     page = "overview";
     group = "";
   }
   if (last === "language") group = "";
   render();
   if (last === "backup") toast(t("backed"));
+  if (["install", "learn", "profileApply", "recover"].includes(last))
+    toast(t("good"));
   if (window.checkUI && isDemo() && $(".watch") && editable().length === 27) {
     go("settings");
     setEdit(
@@ -686,10 +696,17 @@ function history() {
     t("encrypted") +
     '</p><div class="row">' +
     btn(t("backup"), "backup", "backup", "solid", model.mode !== "live") +
-    btn(t("open"), "tool:4", "open", "", isDemo()) +
+    btn(
+      fullHistory ? t("history") : t("open"),
+      "fullHistory",
+      "history",
+      "",
+      (model.snapshots?.length || 0) <= 8,
+    ) +
     '</div><article class="paper">' +
     (model.snapshots
-      ?.map(
+      ?.slice(0, fullHistory ? 100 : 8)
+      .map(
         (row, i) =>
           '<div class="setting"><b>' +
           esc(row.date) +
@@ -738,39 +755,330 @@ function diag() {
     "</article>"
   );
 }
+let pane = "screen",
+  scope = 1,
+  lesson = 2,
+  profileDraft = {},
+  profileDirty = false,
+  fullHistory = false;
+const tr = (a, b, c) => [a, b, c][{ en: 0, ru: 1, lv: 2 }[lang] ?? 0];
+const modes = () => [
+  tr("Everyday", "Обычный", "Ikdiena"),
+  tr("Activity", "Тренировка", "Aktivitāte"),
+  tr("Sleep", "Сон", "Miegs"),
+];
+const topics = () => [
+  tr("Brightness", "Яркость", "Spilgtums"),
+  tr("Timeout", "Тайм-аут", "Taimauts"),
+  tr("Always-on display", "Постоянный экран", "Vienmēr ieslēgts ekrāns"),
+  tr("Wrist gesture", "Жест запястья", "Plaukstas žests"),
+  tr("Wake on alert", "Экран при оповещении", "Ieslēgt ar paziņojumu"),
+  tr("Phone notifications", "Уведомления телефона", "Tālruņa paziņojumi"),
+  tr("App alerts", "Уведомления приложений", "Lietotņu paziņojumi"),
+  tr("Messages", "Сообщения", "Ziņas"),
+  tr("Calls", "Звонки", "Zvani"),
+  tr("Notification duration", "Время показа уведомления", "Paziņojumu ilgums"),
+];
+const toggles = () => [
+  tr("Off", "Выкл.", "Izslēgts"),
+  tr("On", "Вкл.", "Ieslēgts"),
+];
+const selectBox = (id, labels, values, n, lock = false) =>
+  "<select " +
+  id +
+  (lock ? " disabled" : "") +
+  ">" +
+  labels
+    .map(
+      (v, i) =>
+        '<option value="' +
+        values[i] +
+        '" ' +
+        (n === values[i] ? "selected" : "") +
+        ">" +
+        esc(v) +
+        "</option>",
+    )
+    .join("") +
+  "</select>";
+const toolRow = (label, content) =>
+  '<div class="setting"><span>' + esc(label) + "</span>" + content + "</div>";
 function tools() {
+  const live = model.mode === "live",
+    allowed = live && model.clean;
+  const tabs = ["screen", "alerts", "power", "faces", "calibrate"]
+    .map((k) => btn(t(k), "pane:" + k, k, pane === k ? "chosen" : ""))
+    .join("");
+  let body = "";
+  if (model.recover)
+    body += btn(
+      tr(
+        "Recover original profile",
+        "Восстановить исходный профиль",
+        "Atjaunot sākotnējo profilu",
+      ),
+      "recover",
+      "history",
+      "solid",
+    );
+  if (["screen", "alerts", "calibrate"].includes(pane)) {
+    body +=
+      '<div class="row presets">' +
+      modes()
+        .map((name, i) =>
+          btn(name, "scope:" + (i + 1), "", scope === i + 1 ? "solid" : ""),
+        )
+        .join("") +
+      "</div>";
+  }
+  if (pane === "screen" || pane === "alerts") {
+    const rules = (model.rules || []).filter(
+      (r) =>
+        r.key.startsWith(scope + ".") && r.topic < 5 === (pane === "screen"),
+    );
+    for (const r of rules) {
+      const selected = profileDraft[r.key] ?? r.value;
+      body += toolRow(
+        r.label,
+        selectBox(
+          'data-profile="' + esc(r.key) + '" aria-label="' + esc(r.label) + '"',
+          r.labels,
+          r.codes,
+          selected,
+          !model.advanced,
+        ),
+      );
+    }
+    if (!rules.length)
+      body +=
+        "<p>" +
+        tr(
+          "No verified fields for this profile.",
+          "Для этого профиля пока нет проверенных полей.",
+          "Šim profilam nav pārbaudītu lauku.",
+        ) +
+        "</p>";
+    if (model.advanced && model.profile) {
+      const changes = Object.keys(profileDraft).length;
+      body +=
+        '<div class="row presets">' +
+        btn(
+          t("save") + " · " + changes,
+          "profileSave",
+          "backup",
+          "",
+          !profileDirty,
+        ) +
+        btn(t("discard"), "profileReset", "", "", !changes) +
+        btn(
+          t("apply"),
+          "profileApply",
+          "arrow",
+          "solid",
+          !changes || !model.direct,
+        ) +
+        "</div>";
+      body +=
+        "<p>" +
+        tr(
+          "Changes cover all three modes. Direct profile transfer requires --experimental-profiles. A transfer may reset alerts.",
+          "Черновик общий для трёх режимов. Для прямой записи нужен запуск с --experimental-profiles. Настройки уведомлений могут сброситься.",
+          "Melnraksts aptver visus trīs režīmus. Tiešai ierakstīšanai vajag --experimental-profiles. Paziņojumi var tikt atiestatīti.",
+        ) +
+        "</p>";
+    }
+  }
+  if (pane === "calibrate") {
+    if (model.learning) {
+      body +=
+        "<p>" +
+        tr(
+          "Change just the selected setting on the watch. Reconnect and refresh before comparing.",
+          "Поменяй на часах только выбранную настройку. После подключения нажми «Обновить», затем сравни данные.",
+          "Maini tikai izvēlēto iestatījumu. Pievieno pulksteni un atjauno pirms salīdzināšanas.",
+        ) +
+        "</p>" +
+        btn(
+          tr("Compare", "Сравнить", "Salīdzināt"),
+          "learn",
+          "check",
+          "solid",
+          !allowed,
+        ) +
+        btn(t("cancel"), "cancelLearn", "", "", !live);
+    } else {
+      const values =
+        lesson === 0
+          ? [0, 1, 2, 3]
+          : lesson === 1
+            ? [4, 8, 15, 30]
+            : lesson === 9
+              ? [10, 15, 30, 60]
+              : [0, 1];
+      const labels =
+        lesson === 0
+          ? [
+              tr("Ultra low", "Минимальная", "Minimāls"),
+              tr("Low", "Низкая", "Zems"),
+              tr("Medium", "Средняя", "Vidējs"),
+              tr("High", "Высокая", "Augsts"),
+            ]
+          : values.length === 2
+            ? toggles()
+            : values.map((n) => n + tr(" s", " с", " s"));
+      body +=
+        "<p>" +
+        tr(
+          "Select the current and target values. Record the baseline before changing one setting on the watch.",
+          "Выбери текущее и новое значения. Сохрани исходное состояние до изменения одной настройки на часах.",
+          "Izvēlies pašreizējo un jauno vērtību. Saglabā sākotnējo stāvokli pirms vienas izmaiņas pulkstenī.",
+        ) +
+        "</p>";
+      body += toolRow(
+        t("settings"),
+        selectBox(
+          'id="lesson"',
+          topics(),
+          topics().map((_, i) => i),
+          lesson,
+        ),
+      );
+      body +=
+        toolRow(
+          tr("Current", "Сейчас", "Pašlaik"),
+          selectBox('id="oldValue"', labels, values, values[0]),
+        ) +
+        toolRow(
+          tr("Target", "После изменения", "Jaunā vērtība"),
+          selectBox('id="newValue"', labels, values, values[1]),
+        );
+      body += btn(
+        tr(
+          "Record baseline",
+          "Запомнить исходное состояние",
+          "Saglabāt sākumstāvokli",
+        ),
+        "startLearn",
+        "calibrate",
+        "solid",
+        !allowed || !model.advanced || !model.profile,
+      );
+    }
+  }
+  if (pane === "faces") {
+    body +=
+      "<p>" +
+      tr(
+        "Choose a trusted .prg built for this exact model. A matching filename replaces the previous version.",
+        "Выбирай доверенный .prg для этой модели. Файл с совпадающим именем заменит прежнюю версию.",
+        "Izvēlies uzticamu .prg šim modelim. Vienāds faila nosaukums aizstās veco versiju.",
+      ) +
+      "</p>";
+    body += btn(
+      tr("Choose .prg", "Выбрать .prg", "Izvēlēties .prg"),
+      "install",
+      "open",
+      "solid",
+      !allowed || !model.install,
+    );
+    for (const name of model.faces || []) body += toolRow(name, icon("faces"));
+  }
+  if (pane === "power") {
+    if (model.advanced && model.profile) {
+      body +=
+        '<div class="row presets">' +
+        btn(
+          tr("Economy · 4 s", "Экономный · 4 с", "Taupīgs · 4 s"),
+          "preset:eco",
+          "power",
+        ) +
+        btn(
+          tr("Medium · 8 s", "Средняя яркость · 8 с", "Vidējs · 8 s"),
+          "preset:normal",
+          "screen",
+        ) +
+        "</div>";
+      body +=
+        "<p>" +
+        tr(
+          "Updates the everyday draft. Economy also disables AOD when calibrated.",
+          "Меняет черновик обычного режима. Экономный вариант также отключает AOD, если он откалиброван.",
+          "Maina ikdienas melnrakstu. Taupīgais režīms izslēdz arī kalibrētu AOD.",
+        ) +
+        "</p>";
+    }
+    if (model.energy != null)
+      body += toolRow(
+        t("power"),
+        btn(
+          toggles()[model.energy] + " → " + toggles()[1 - model.energy],
+          "togglePower",
+          "power",
+          "solid",
+          !model.send,
+        ),
+      );
+    const step = model.calibration || 0;
+    body +=
+      "<p>" +
+      tr(
+        "Calibration requires three readings. Reconnect and refresh after each switch. Leave other settings unchanged.",
+        "Калибровка требует трёх чтений. После каждой смены переподключи часы и нажми «Обновить». Другие параметры не меняй.",
+        "Kalibrēšanai vajag trīs nolasījumus. Pēc katras izmaiņas pievieno un atjauno. Pārējos iestatījumus nemaini.",
+      ) +
+      "</p>";
+    body += btn(
+      step +
+        1 +
+        " / 3 · " +
+        tr("Record", "Записать состояние", "Saglabāt stāvokli") +
+        " · " +
+        toggles()[step % 2],
+      "calPower",
+      "calibrate",
+      "solid",
+      !model.send,
+    );
+    if (step) body += btn(t("cancel"), "cancelPower", "", "", !live);
+  }
+  const metrics = model.usage || {};
+  const labels = [
+    topics()[0],
+    topics()[0] + " · " + modes()[1],
+    topics()[0] + " · " + modes()[2],
+    topics()[3],
+    topics()[3] + " · " + modes()[1],
+    topics()[3] + " · " + modes()[2],
+    topics()[1],
+    topics()[1] + " · " + modes()[1],
+    "AOD",
+    tr("Since last charge", "После зарядки", "Kopš uzlādes"),
+    t("alerts"),
+    tr("Do not disturb", "Не беспокоить", "Netraucēt"),
+    t("power"),
+    tr("Backlight", "Подсветка", "Apgaismojums"),
+    topics()[3],
+  ];
+  if (pane === "power" && Object.keys(metrics).length)
+    body +=
+      "<h3>" +
+      t("diag") +
+      "</h3>" +
+      Object.entries(metrics)
+        .map(([k, v]) => toolRow(labels[k], esc(v)))
+        .join("");
   return (
-    "<p>" +
-    t("help") +
-    '</p><div class="tools">' +
-    [
-      ["faces", 2],
-      ["screen", 5],
-      ["alerts", 6],
-      ["power", 7],
-      ["calibrate", 8],
-      ["advanced", 1],
-    ]
-      .map(
-        ([k, n]) =>
-          '<button data-action="tool:' +
-          n +
-          '" ' +
-          (isDemo() ||
-          (!model.original && n === 8) ||
-          (!model.original && !model.profile && [5, 6].includes(n))
-            ? "disabled"
-            : "") +
-          ">" +
-          icon(k) +
-          "<b>" +
-          t(k) +
-          "</b>" +
-          icon("open") +
-          "</button>",
-      )
-      .join("") +
-    "</div>"
+    '<div class="tabs">' +
+    tabs +
+    "</div><p>" +
+    tr(
+      "Availability depends on the connected model and firmware.",
+      "Доступность зависит от модели и прошивки подключённых часов.",
+      "Pieejamība ir atkarīga no modeļa un programmaparatūras.",
+    ) +
+    '</p><article class="paper">' +
+    body +
+    "</article>"
   );
 }
 function render() {
@@ -823,7 +1131,7 @@ function render() {
     picker +
     '<div class="version">' +
     t("official") +
-    '<br>v2.0.0 &nbsp; / &nbsp; Windows</div></footer></aside><main><div class="content"><header><h1>' +
+    '<br>v3.0.0 &nbsp; / &nbsp; Windows</div></footer></aside><main><div class="content"><header><h1>' +
     t(page) +
     '</h1><div class="row">' +
     status +
@@ -840,7 +1148,7 @@ function go(name) {
   $("main").scrollTop = 0;
 }
 function confirmLeave() {
-  return !dirty || confirm(t("lose"));
+  return !(dirty || profileDirty) || confirm(t("lose"));
 }
 document.addEventListener("change", (ev) => {
   const el = ev.target;
@@ -851,6 +1159,20 @@ document.addEventListener("change", (ev) => {
     }
     dirty = false;
     send("language", { language: el.value });
+    return;
+  }
+  if (el.id === "lesson") {
+    lesson = Number(el.value);
+    render();
+    return;
+  }
+  if (el.dataset.profile) {
+    const key = el.dataset.profile,
+      rule = model.rules.find((r) => r.key === key);
+    if (Number(el.value) === rule.value) delete profileDraft[key];
+    else profileDraft[key] = Number(el.value);
+    profileDirty = true;
+    render();
     return;
   }
   if (!el.dataset.field) return;
@@ -876,7 +1198,7 @@ document.addEventListener("click", (ev) => {
   if (["overview", "settings", "history", "tools", "diag"].includes(action))
     return go(action);
   if (["backup", "demo", "scan"].includes(action)) {
-    if (action === "backup" || confirmLeave()) send(action);
+    if (confirmLeave()) send(action);
     return;
   }
   if (action === "jump") {
@@ -902,8 +1224,60 @@ document.addEventListener("click", (ev) => {
       .forEach((f) => setEdit(f, action === "metric" ? 0 : 1));
     return render();
   }
-  if (action === "tool" && confirmLeave())
-    return send("tools", { page: Number(arg) });
+  if (action === "pane") {
+    pane = arg;
+    return render();
+  }
+  if (action === "scope") {
+    scope = Number(arg);
+    return render();
+  }
+  if (action === "fullHistory") {
+    fullHistory = !fullHistory;
+    return render();
+  }
+  if (action === "preset" && model.advanced && model.profile) {
+    const target = arg === "eco" ? [1, 4, 0] : [2, 8];
+    for (const rule of model.rules) {
+      const value = target[rule.topic];
+      if (!rule.key.startsWith("1.") || !rule.codes.includes(value)) continue;
+      if (rule.value === value) delete profileDraft[rule.key];
+      else profileDraft[rule.key] = value;
+    }
+    pane = "screen";
+    scope = 1;
+    profileDirty = true;
+    return render();
+  }
+  if (action === "profileReset") {
+    profileDraft = {};
+    profileDirty = true;
+    return render();
+  }
+  if (action === "profileSave" || action === "profileApply") {
+    if (action === "profileApply" && dirty && !confirm(t("lose"))) return;
+    return send(action, { edits: profileDraft });
+  }
+  if (action === "startLearn" && confirmLeave())
+    return send(action, {
+      mode: scope,
+      topic: lesson,
+      from: Number($("#oldValue").value),
+      to: Number($("#newValue").value),
+    });
+  if (
+    [
+      "recover",
+      "install",
+      "learn",
+      "cancelLearn",
+      "calPower",
+      "togglePower",
+      "cancelPower",
+    ].includes(action) &&
+    confirmLeave()
+  )
+    return send(action);
   if (action === "restore" && confirmLeave()) {
     loadDraft(model.snapshots[Number(arg)].diff);
     dirty = true;

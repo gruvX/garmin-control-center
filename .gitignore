@@ -1,16 +1,6 @@
 # Public source allowlist. Local backups, device files and builds stay untracked.
 /*
 !/.gitignore
-!/Center.cs
-!/Device.cs
-!/Fit.cs
-!/Language.cs
-!/ProfilePages.cs
-!/Profiles.cs
-!/Start.cs
-!/Transport.cs
-!/GarminControlCenter.csproj
-!/packages.lock.json
 !/README.md
 !/README.ru.md
 !/THIRD-PARTY-NOTICES.md
@@ -24,13 +14,11 @@
 /docs/*
 !/docs/overview.png
 !/docs/settings.png
-!/docs/multimodel.png
 !/Languages.json
 !/docs/latvian.png
 !/README.lv.md
 
 # Only reviewed sources and synthetic screenshots are eligible for publication.
-!/Bridge.cs
 !/build.ps1
 !/Cargo.toml
 !/Cargo.lock
@@ -48,3 +36,12 @@
 !/ui/style.css
 !/ui/app.js
 !/docs/russian.png
+!/src/device.rs
+!/src/desktop.rs
+!/src/profile.rs
+!/src/schema.json
+!/src/store.rs
+!/src/tests.rs
+!/src/vault.rs
+!/src/wpd.rs
+!/docs/tools.png

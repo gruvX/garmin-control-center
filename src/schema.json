@@ -1,0 +1,434 @@
+[
+  {
+    "key": "time",
+    "messageId": 2,
+    "fieldId": 4,
+    "label": "Время",
+    "options": [
+      "12 часов",
+      "24 часа",
+      "Военный формат",
+      "Время с секундами (12 ч)",
+      "Время с секундами (24 ч)",
+      "UTC"
+    ],
+    "group": "Формат",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "date",
+    "messageId": 2,
+    "fieldId": 47,
+    "label": "Дата",
+    "options": [
+      "День / месяц",
+      "Месяц / день"
+    ],
+    "group": "Формат",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "wrist",
+    "messageId": 2,
+    "fieldId": 56,
+    "label": "Запястье",
+    "options": [
+      "Правое",
+      "Левое"
+    ],
+    "group": "Формат",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "move",
+    "messageId": 2,
+    "fieldId": 46,
+    "label": "Напоминание о движении",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Формат",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "distance",
+    "messageId": 3,
+    "fieldId": 14,
+    "label": "Расстояние",
+    "options": [
+      "Километры",
+      "Мили"
+    ],
+    "group": "Единицы",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "speed",
+    "messageId": 3,
+    "fieldId": 13,
+    "label": "Скорость",
+    "options": [
+      "км/ч",
+      "миль/ч"
+    ],
+    "group": "Единицы",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "elev",
+    "messageId": 3,
+    "fieldId": 6,
+    "label": "Высота",
+    "options": [
+      "Метры",
+      "Футы"
+    ],
+    "group": "Единицы",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "temperature",
+    "messageId": 3,
+    "fieldId": 21,
+    "label": "Температура",
+    "options": [
+      "°C",
+      "°F"
+    ],
+    "group": "Единицы",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "depth",
+    "messageId": 3,
+    "fieldId": 47,
+    "label": "Глубина",
+    "options": [
+      "Метры",
+      "Футы"
+    ],
+    "group": "Единицы",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "weight",
+    "messageId": 3,
+    "fieldId": 7,
+    "label": "Вес",
+    "options": [
+      "Килограммы",
+      "Фунты"
+    ],
+    "group": "Единицы",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "height",
+    "messageId": 3,
+    "fieldId": 30,
+    "label": "Рост",
+    "options": [
+      "Сантиметры",
+      "Дюймы"
+    ],
+    "group": "Единицы",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "sleep",
+    "messageId": 3,
+    "fieldId": 29,
+    "label": "Отход ко сну",
+    "options": [],
+    "group": "Базовый профиль сна",
+    "editable": true,
+    "time": true
+  },
+  {
+    "key": "wake",
+    "messageId": 3,
+    "fieldId": 28,
+    "label": "Пробуждение",
+    "options": [],
+    "group": "Базовый профиль сна",
+    "editable": true,
+    "time": true
+  },
+  {
+    "key": "heartUnits",
+    "messageId": 3,
+    "fieldId": 12,
+    "label": "Пульс",
+    "options": [
+      "уд/мин",
+      "% от максимума",
+      "% от резерва"
+    ],
+    "group": "Единицы",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "powerUnits",
+    "messageId": 3,
+    "fieldId": 16,
+    "label": "Мощность",
+    "options": [
+      "Ватты",
+      "% от FTP"
+    ],
+    "group": "Единицы",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "backlight",
+    "messageId": 2,
+    "fieldId": 12,
+    "label": "Подсветка",
+    "options": [
+      "Выкл.",
+      "Вручную",
+      "Кнопки и сообщения",
+      "Автояркость",
+      "Смарт-уведомления",
+      "Кнопки и сообщения ночью",
+      "Кнопки, сообщения и оповещения"
+    ],
+    "group": "Экран и касания",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "orientation",
+    "messageId": 2,
+    "fieldId": 55,
+    "label": "Ориентация экрана",
+    "options": [
+      "Авто",
+      "Книжная",
+      "Альбомная",
+      "Книжная, перевёрнутая",
+      "Альбомная, перевёрнутая"
+    ],
+    "group": "Экран и касания",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "notificationOrientation",
+    "messageId": 2,
+    "fieldId": 95,
+    "label": "Ориентация уведомлений",
+    "options": [
+      "Авто",
+      "Книжная",
+      "Альбомная",
+      "Книжная, перевёрнутая",
+      "Альбомная, перевёрнутая"
+    ],
+    "group": "Экран и касания",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "tap",
+    "messageId": 2,
+    "fieldId": 134,
+    "label": "Касания",
+    "options": [
+      "Выкл.",
+      "Вкл.",
+      "Авто"
+    ],
+    "group": "Экран и касания",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "sensitivity",
+    "messageId": 2,
+    "fieldId": 174,
+    "label": "Чувствительность к касаниям",
+    "options": [
+      "Высокая",
+      "Средняя",
+      "Низкая"
+    ],
+    "group": "Экран и касания",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "sync",
+    "messageId": 2,
+    "fieldId": 89,
+    "label": "Частота синхронизации",
+    "options": [
+      "Никогда",
+      "Иногда",
+      "Часто",
+      "Раз в день",
+      "Удалённо"
+    ],
+    "group": "Синхронизация",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "weather",
+    "messageId": 127,
+    "fieldId": 5,
+    "label": "Погода",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Синхронизация",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "courses",
+    "messageId": 127,
+    "fieldId": 8,
+    "label": "Загрузка маршрутов",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Синхронизация",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "workouts",
+    "messageId": 127,
+    "fieldId": 9,
+    "label": "Загрузка тренировок",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Синхронизация",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "ephemeris",
+    "messageId": 127,
+    "fieldId": 10,
+    "label": "Обновление данных спутников",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Синхронизация",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "weatherAlerts",
+    "messageId": 127,
+    "fieldId": 6,
+    "label": "Предупреждения о погоде",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Диагностика",
+    "editable": false,
+    "time": false
+  },
+  {
+    "key": "activity",
+    "messageId": 2,
+    "fieldId": 36,
+    "label": "Отслеживание активности",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Активность",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "hr",
+    "messageId": 188,
+    "fieldId": 0,
+    "label": "Оптический пульсометр",
+    "options": [
+      "Выкл.",
+      "Вкл.",
+      "Авто"
+    ],
+    "group": "Диагностика",
+    "editable": false,
+    "time": false
+  },
+  {
+    "key": "bluetooth",
+    "messageId": 127,
+    "fieldId": 1,
+    "label": "Bluetooth LE",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Диагностика",
+    "editable": false,
+    "time": false
+  },
+  {
+    "key": "hrv",
+    "messageId": 4,
+    "fieldId": 2,
+    "label": "Запись HRV в занятиях",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Активность",
+    "editable": true,
+    "time": false
+  },
+  {
+    "key": "threshold",
+    "messageId": 2,
+    "fieldId": 80,
+    "label": "Автоопределение порога",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Диагностика",
+    "editable": false,
+    "time": false
+  },
+  {
+    "key": "group",
+    "messageId": 127,
+    "fieldId": 12,
+    "label": "GroupTrack",
+    "options": [
+      "Выкл.",
+      "Вкл."
+    ],
+    "group": "Диагностика",
+    "editable": false,
+    "time": false
+  }
+]

@@ -1,7 +1,15 @@
 #![windows_subsystem = "windows"]
+mod desktop;
+mod device;
 mod engine;
 mod fit;
 mod mark;
+mod profile;
+mod store;
+#[cfg(test)]
+mod tests;
+mod vault;
+mod wpd;
 use engine::{Action, Engine};
 use serde_json::json;
 use std::{path::PathBuf, sync::mpsc};
@@ -55,7 +63,8 @@ fn main() {
     let (sender, receiver) = mpsc::channel::<String>();
     let replies = events.create_proxy();
     std::thread::spawn(move || {
-        let mut engine = Engine::default();
+        let _com = wpd::Apartment::init();
+        let mut engine = Engine::start(args.iter().any(|a| a == "--experimental-profiles"));
         for input in receiver {
             let result = serde_json::from_str::<Action>(&input)
                 .map_err(|_| "blocked")

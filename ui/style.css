@@ -659,3 +659,29 @@ dialog .setting {
     padding-top: 18px;
   }
 }
+
+.tabs button.chosen {
+  background: #16211b;
+  color: #efffd9;
+}
+.paper p {
+  line-height: 1.55;
+  max-width: 76ch;
+  color: #49584f;
+}
+.paper .row.presets {
+  flex-wrap: wrap;
+}
+.paper .setting span {
+  overflow-wrap: anywhere;
+}
+
+.tabs + p {
+  margin: 14px 0 18px;
+}
+.paper > button {
+  margin: 12px 8px 18px 0;
+}
+.paper .presets + p {
+  padding: 8px 0 16px;
+}
