@@ -42,7 +42,7 @@ fn snapshot(path: &std::path::Path, d: &Device) -> Result<(Document, Files)> {
     require(doc.unit() == d.unit)?;
     Ok((doc, files))
 }
-fn usage(s: &dyn Store) -> Value {
+fn usage(log: &str) -> (Value, Option<(f64, String)>) {
     const KEYS: [&str; 15] = [
         "Screen Brightness",
         "Screen Brightness in Activity",
@@ -61,10 +61,42 @@ fn usage(s: &dyn Store) -> Value {
         "Gesture up count",
     ];
     let mut data = BTreeMap::new();
-    if let Ok(b) = s.read("Debug/usage.log") {
-        for line in String::from_utf8_lossy(&b).lines() {
-            if line.trim().ends_with(" UTC") && line.trim().len() == 23 {
-                data.clear()
+    let mut stamp = None;
+    let mut sample = None;
+    {
+        for line in log.lines().map(str::trim) {
+            if line.len() == 23 && line.ends_with(" UTC") {
+                data.clear();
+                stamp = None;
+                if line
+                    .bytes()
+                    .zip(b"00-00-0000 00:00:00 UTC")
+                    .all(|(c, &pattern)| {
+                        if pattern == b'0' {
+                            c.is_ascii_digit()
+                        } else {
+                            c == pattern
+                        }
+                    })
+                {
+                    stamp = Some(format!(
+                        "{}-{}-{} {} UTC",
+                        &line[6..10],
+                        &line[..2],
+                        &line[3..5],
+                        &line[11..16]
+                    ));
+                }
+            }
+            if let Some(time) = stamp.as_ref() {
+                if let Some(x) = line
+                    .strip_prefix("Ending Battery percentage:")
+                    .and_then(|s| s.trim().strip_suffix('%'))
+                    .and_then(|s| s.trim().parse::<f64>().ok())
+                    .filter(|x| (0.0..=100.0).contains(x))
+                {
+                    sample = Some(((x * 10.).round() / 10., time.clone()));
+                }
             }
             if let Some((key, value)) = line.trim().split_once(':') {
                 let value = value.trim();
@@ -80,7 +112,16 @@ fn usage(s: &dyn Store) -> Value {
             }
         }
     }
-    json!(data)
+    (json!(data), sample)
+}
+#[cfg(test)]
+#[test]
+fn historical_level_is_dated_and_bounded() {
+    let (_, value) = usage(
+        "01-31-2025 09:14:30 UTC\nEnding Battery percentage: 80.2345%\n02-01-2025 10:11:12 UTC\nEnding Battery percentage: 200%",
+    );
+    assert_eq!(value, Some((80.2, "2025-01-31 09:14 UTC".into())));
+    assert_eq!(usage("Ending Battery percentage: 58%").1, None);
 }
 fn row_fields(doc: &Document, l: &Language) -> Value {
     let mut fields = doc.fields.clone();
@@ -322,7 +363,21 @@ impl Engine {
             out["install"] = json!(apps.as_ref().is_some_and(|x| d.original() || !x.is_empty()));
             out["apps"] = json!(apps.as_ref().map(Vec::len));
             out["faces"] = json!(apps.unwrap_or_default());
-            out["usage"] = usage(s);
+            if let Ok(bytes) = s.read("Debug/usage.log") {
+                let (stats, last) = usage(&String::from_utf8_lossy(&bytes));
+                out["usage"] = stats;
+                if c.battery.is_none() {
+                    if let Some((level, time)) = last {
+                        out["batteryEstimate"] = json!(level);
+                        out["measuredAt"] = json!(time);
+                    }
+                }
+            }
+            out["appSettings"] = json!(s.files("Apps/Settings").ok().map(|list| {
+                list.iter()
+                    .filter(|n| n.to_ascii_lowercase().ends_with(".set"))
+                    .count()
+            }));
             out["queue"] = json!(s.files("NewFiles").ok().map(|q| q.len()));
             out["errors"] = json!(
                 [

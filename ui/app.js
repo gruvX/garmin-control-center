@@ -255,7 +255,22 @@ const D = {
   ],
   restore: ["Load changes", "В черновик", "Ielādēt izmaiņas"],
   files: ["Files", "Файлы", "Faili"],
-  apps: ["Installed apps", "Приложения", "Lietotnes"],
+  apps: ["Visible .prg files", "Доступно файлов .prg", "Redzamie .prg faili"],
+  appSettings: [
+    "Settings files (.set)",
+    "Файлы настроек (.set)",
+    "Iestatījumu faili (.set)",
+  ],
+  logged: [
+    "Battery · last reading",
+    "Заряд · из журнала",
+    "Akumulators · žurnāls",
+  ],
+  measured: [
+    "Last battery reading",
+    "Последний замер заряда",
+    "Pēdējais mērījums",
+  ],
   queue: ["Queued files", "Файлы в очереди", "Faili rindā"],
   errors: ["Logs with entries", "Непустые журналы", "Žurnāli ar ierakstiem"],
   official: [
@@ -502,12 +517,12 @@ function hero() {
 }
 function overview() {
   if (blank()) return hero();
-  const battery = model.battery,
+  const battery = model.battery ?? model.batteryEstimate,
     used = model.total > 0 ? Math.max(0, model.total - model.free) : null;
   const stat = (key, value, suffix, v, color) =>
     "<section><label>" +
     icon(key) +
-    t(key) +
+    t(key === "battery" && model.measuredAt ? "logged" : key) +
     "</label><strong>" +
     value +
     " <span>" +
@@ -516,7 +531,11 @@ function overview() {
     color +
     '"><i style="width:' +
     Math.min(100, v) +
-    '%"></i></div></section>';
+    '%"></i></div>' +
+    (key === "battery" && model.measuredAt
+      ? '<div class="measured">' + esc(model.measuredAt) + "</div>"
+      : "") +
+    "</section>";
   const cards =
     stat(
       "battery",
@@ -733,6 +752,10 @@ function diag() {
     [t("firm"), model.version],
     ["USB", model.transport],
     [t("apps"), model.apps],
+    [t("appSettings"), model.appSettings],
+    ...(model.measuredAt
+      ? [[t("measured"), model.batteryEstimate + "% · " + model.measuredAt]]
+      : []),
     [t("errors"), model.errors],
     [t("queue"), model.queue],
     ["FIT 2", model.canImport ? "✓" : "—"],

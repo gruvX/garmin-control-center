@@ -685,3 +685,10 @@ dialog .setting {
 .paper .presets + p {
   padding: 8px 0 16px;
 }
+
+.measured {
+  color: #516559;
+  font-size: 12px;
+  margin: 9px 0 0;
+  font-variant-numeric: tabular-nums;
+}

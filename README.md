@@ -18,7 +18,7 @@
 > **Try it without a watch.** Extract the whole release ZIP, open PowerShell in that folder and run `.\wristquay.exe --demo`. Select **Edit settings → Units → Imperial → Review changes** to see each original value and the proposed replacement. Watch transfers are disabled in demo mode.
 
 > [!IMPORTANT]
-> Device writes are experimental. Version 3.0 was tested with simulated devices. A successful USB transfer does not guarantee that the firmware will import a setting. Check the result on the watch.
+> Device writes are experimental. Tests include simulated devices and a read-only hardware check on a fēnix 9 Pro inReach 51 mm running 8.26. A successful USB transfer does not guarantee that the firmware will import a setting. Check the result on the watch.
 
 ## First connection
 
@@ -45,12 +45,12 @@ The editor displays supported fields found on the connected watch. Each watch ha
 
 | Area | Capability | Evidence and limits |
 | --- | --- | --- |
-| Overview | Read firmware, battery and storage where available. Check the import queue and selected error logs. | Reads the reported model and checks the device ID against the FIT file when available. |
+| Overview | Read firmware, battery and storage where available. If Windows cannot report a live charge, the latest available log reading is labeled with its UTC timestamp. Check the import queue and selected error logs. | Reads the reported model and checks the device ID against the FIT file when available. |
 | Settings | Inspect up to 32 known fields. Edit up to 26 fields or 27 on the original fēnix model, preview a draft and validate its checksum. | A depth-unit change was verified on hardware during development. Treat writes as experimental. The public build was tested with simulated transfers. |
 | Backups | Save local encrypted copies of settings, sport profiles and selected app settings. Prepare changes offline. | Tied to the Windows user. No full-device restore or cloud sync. |
 | Display and notifications | Inspect compatible format 44 profiles. Brightness and timeout drafts are available on the original model with firmware 8.26. | Direct profile writes are **off by default**. Only fēnix 9 Pro inReach 51 mm, firmware 8.26, format 44. See below. |
 | Power | Inspect usage statistics when available. Prepare a low-brightness draft or calibrate battery saver on supported watches. | Where supported, the battery-saver switch requires a successful off → on → off calibration. |
-| Connect IQ | List installed PRG filenames and transfer a local watch face. | Only use trusted files built for this model. Byte verification cannot establish compatibility or authenticity. |
+| Connect IQ | List visible PRG filenames and count settings files separately and transfer a local watch face. | Only use trusted files built for this model. Byte verification cannot establish compatibility or authenticity. |
 
 ## Compatibility
 
@@ -62,7 +62,7 @@ The editor displays supported fields found on the connected watch. Each watch ha
 | Recognized watch, valid settings, accessible Apps folder and existing PRG files | Local PRG transfer when the queue is clear. The original fēnix model can also use an empty Apps folder. |
 | fēnix 9 Pro inReach 51 mm | Adds the depth display unit. Advanced profile writes require firmware 8.26 and format 44. |
 
-The family matcher includes fēnix, Forerunner, Venu, vívoactive, epix, Instinct, Enduro, MARQ, tactix, quatix, Approach S, D2 and Descent, among others. This is **experimental recognition**, not hardware certification. Tests use synthetic names and files, including the example below. Only the original fēnix model has prior hardware evidence. No Bluetooth-only connection, iOS permissions, maps, firmware installation or dive-algorithm changes.
+The family matcher includes fēnix, Forerunner, Venu, vívoactive, epix, Instinct, Enduro, MARQ, tactix, quatix, Approach S, D2 and Descent, among others. This is **experimental recognition**, not hardware certification. Tests use synthetic names and files, including the example below. Only the original fēnix model has hardware evidence. File counts do not represent all installed apps. No Bluetooth-only connection, iOS permissions, maps, firmware installation or dive-algorithm changes.
 
 ![Calibration in the built-in device tools, shown in demo mode](docs/tools.png)
 

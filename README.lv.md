@@ -10,7 +10,7 @@ Windows lietotne Garmin pulksteņa iestatījumu apskatei, dublēšanai un rediģ
 
 Pēc instalēšanas lietotnes mapē atver PowerShell un palaid `.\wristquay.exe --demo`. Demonstrācijas režīmā tiek izmantoti parauga dati. Izmaiņas pulkstenī ierakstīt nevar.
 
-**WristQuay 3.0** ir viena Rust programma. USB, FIT, dublējumi un papildu rīki darbojas bez .NET. Saskarni attēlo Microsoft Edge WebView2. Aizver iepriekšējo versiju un izpako jauno atsevišķā mapē. Esošie šifrētie dublējumi ir pieejami ar to pašu Windows kontu. Versija 3.0 ir pārbaudīta ar simulētām ierīcēm.
+**WristQuay 3.0** ir viena Rust programma. USB, FIT, dublējumi un papildu rīki darbojas bez .NET. Saskarni attēlo Microsoft Edge WebView2. Aizver iepriekšējo versiju un izpako jauno atsevišķā mapē. Esošie šifrētie dublējumi ir pieejami ar to pašu Windows kontu. Lasīšana, dublēšana un izmaiņu priekšskatījums ir pārbaudīti arī ar fēnix 9 Pro inReach 51 mm (8.26). Ja nav pieejams pašreizējais uzlādes līmenis, programma parāda pēdējo žurnāla mērījumu ar UTC laiku.
 
 ## Pirmā palaišana
 
