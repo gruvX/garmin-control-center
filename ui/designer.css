@@ -198,3 +198,104 @@
     min-height: 30px;
   }
 }
+
+.workshop .screenPicker {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.workshop .screenPicker select {
+  color: var(--light);
+  width: 100%;
+  padding-inline: 7px;
+  text-overflow: ellipsis;
+}
+.screenPicker small {
+  font-size: 11px;
+  padding-left: 3px;
+}
+.workshop .transport {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: min(94%, 510px);
+  margin: 0 auto 10px;
+  padding: 4px 6px;
+  border: 1px solid #353d46;
+  border-radius: 12px;
+  background: #171c22;
+}
+.workshop .transport button {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 4px 8px;
+}
+.transport output {
+  font: 12px var(--mono);
+  letter-spacing: 0.25px;
+  padding-inline: 5px;
+}
+.workshop .transport #scrub {
+  flex: 1;
+  min-width: 28px;
+  padding: 0;
+  min-height: 20px;
+  accent-color: var(--acid);
+  cursor: pointer;
+}
+.workshop:has(.transport) .studioHint {
+  padding-bottom: 7px;
+}
+.workshop .addStrip button {
+  min-width: 0;
+  font-size: 11px;
+}
+.workshop .addStrip button:nth-child(-n + 3) svg {
+  color: #b9f1d8;
+}
+@media (max-width: 1120px) {
+  .workshop .addStrip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    padding-block: 3px;
+  }
+  .workshop .addStrip button {
+    flex-direction: row;
+    gap: 3px;
+    padding: 0;
+    min-height: 30px;
+    font-size: 10px;
+  }
+  .workshop .transport {
+    gap: 3px;
+  }
+  .workshop .transport button {
+    padding-inline: 6px;
+  }
+}
+
+.modelSearch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.modelSearch input {
+  width: 100%;
+  flex: 1;
+}
+#modelMatches {
+  max-height: 210px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.workshop #modelMatches button {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+  white-space: normal;
+  text-align: left;
+  padding-block: 9px;
+  margin: 2px 0;
+}

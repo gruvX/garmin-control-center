@@ -316,7 +316,7 @@ impl Store for Mtp {
         require(!self.exists(path)?)
     }
 }
-pub fn discover() -> Result<Vec<Connection>> {
+fn watches() -> Result<Vec<String>> {
     let manager: IPortableDeviceManager = instance(&PortableDeviceManager)?;
     let mut n = 0;
     unsafe { manager.GetDevices(null_mut(), &mut n) }.usb()?;
@@ -354,8 +354,25 @@ pub fn discover() -> Result<Vec<Connection>> {
             status.is_ok() && (s.to_ascii_lowercase().contains("garmin") || watch(&s))
         };
         if matches(false) || matches(true) || name.to_ascii_lowercase().contains("vid_091e") {
-            result.push(Mtp::open(&name).map_err(|_| "usb")?)
+            result.push(name)
         }
     }
     Ok(result)
+}
+
+pub fn discover() -> Result<Vec<Connection>> {
+    watches()?
+        .into_iter()
+        .map(|name| Mtp::open(&name).map_err(|_| "usb"))
+        .collect()
+}
+
+// Presence only. Never open a device, enumerate its files or expose its ID to the view.
+pub fn presence() -> Result<(u32, Vec<String>)> {
+    let mut ids = watches()?;
+    ids.sort();
+    Ok((
+        unsafe { windows::Win32::Storage::FileSystem::GetLogicalDrives() },
+        ids,
+    ))
 }

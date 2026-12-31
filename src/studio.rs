@@ -80,17 +80,52 @@ impl Art {
         Ok(())
     }
     fn png(&self, size: u64) -> Result<Vec<u8>> {
-        let b = STANDARD.decode(&self.bitmap).map_err(|_| "invalid")?;
-        require(
-            (360..=600).contains(&size)
-                && b.len() >= 45
-                && b.starts_with(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR")
-                && b[16..20] == (size as u32).to_be_bytes()
-                && b[20..24] == (size as u32).to_be_bytes()
-                && b.ends_with(b"IEND\xaeB\x60\x82"),
-        )?;
-        Ok(b)
+        decode_square(&self.bitmap, size)
     }
+}
+fn decode_square(encoded: &str, size: u64) -> Result<Vec<u8>> {
+    let b = STANDARD.decode(encoded).map_err(|_| "invalid")?;
+    require(
+        (218..=600).contains(&size)
+            && b.len() >= 45
+            && b.starts_with(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR")
+            && b[16..20] == (size as u32).to_be_bytes()
+            && b[20..24] == (size as u32).to_be_bytes()
+            && b.ends_with(b"IEND\xaeB\x60\x82"),
+    )?;
+    Ok(b)
+}
+pub fn save_preview(encoded: &str, mode: u8) -> Result<Value> {
+    use std::io::Write;
+    require(encoded.len() <= 1_600_000 && mode <= 1)?;
+    let bytes = decode_square(encoded, 466)?;
+    let dir = root().join("Previews");
+    fs::create_dir_all(&dir).map_err(|_| "vault")?;
+    let suffix = if mode == 0 { "Active" } else { "AOD" };
+    let path = dir.join(format!(
+        "WristQuay-{}-{}-{}.png",
+        vault::stamp(),
+        suffix,
+        &uuid()?[..6]
+    ));
+    let mut file = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .open(&path)
+        .map_err(|_| "vault")?;
+    file.write_all(&bytes).map_err(|_| "vault")?;
+    drop(file);
+    if let Some(root) = std::env::var_os("SystemRoot") {
+        let _ = Command::new(PathBuf::from(root).join("explorer.exe"))
+            .arg(&dir)
+            .spawn();
+    }
+    Ok(json!({"mode":"exported"}))
+}
+#[test]
+fn export_rejects_invalid_preview() {
+    assert!(save_preview("aGVsbG8=", 0).is_err());
+    assert!(save_preview("", 2).is_err());
 }
 #[path = "composer.rs"]
 mod composer;
@@ -196,8 +231,13 @@ fn configured() -> Tools {
     }
     tools
 }
+// Built-in display specifications are available offline. Only SDK profiles
+// found on this computer are valid compiler targets.
+fn screens() -> Vec<Value> {
+    serde_json::from_str(include_str!("screens.json")).expect("screen catalog")
+}
 fn devices() -> Vec<Value> {
-    let mut list = vec![];
+    let mut list = screens();
     if let Some(dir) = std::env::var_os("APPDATA") {
         for f in fs::read_dir(PathBuf::from(dir).join("Garmin/ConnectIQ/Devices"))
             .into_iter()
@@ -214,17 +254,26 @@ fn devices() -> Vec<Value> {
             if id.len() <= 50
                 && id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
                 && res["height"] == res["width"]
-                && (360..=600).contains(&res["width"].as_u64().unwrap_or(0))
-                && info["displayType"] == "amoled"
+                && (218..=600).contains(&res["width"].as_u64().unwrap_or(0))
+                && info["deviceFamily"]
+                    .as_str()
+                    .is_some_and(|s| s.starts_with("round-"))
+                && (list.iter().any(|d| d["id"] == id)
+                    || (info["displayType"] == "amoled" && res["width"].as_u64() >= Some(360)))
                 && info["appTypes"]
                     .as_array()
                     .is_some_and(|a| a.iter().any(|t| t["type"] == "watchFace"))
             {
-                list.push(json!({"id":id,"name":info["displayName"],"size":res["height"]}))
+                if let Some(row) = list.iter_mut().find(|d| d["id"] == id) {
+                    row["size"] = res["height"].clone();
+                    row["installed"] = json!(true);
+                } else {
+                    list.push(json!({"id":id,"name":info["displayName"],"size":res["height"],"installed":true,"mip":false}));
+                }
             }
         }
     }
-    list.sort_by_key(|v| v["id"] != TARGET);
+    list.sort_by_key(|v| (v["installed"] != true, v["id"] != TARGET));
     list
 }
 fn generate_key() -> Result<Vec<u8>> {
@@ -360,7 +409,7 @@ impl Design {
         format!(
             r#"<?xml version="1.0" encoding="UTF-8"?>
 <iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
- <iq:application entry="StudioApp" id="{}" launcherIcon="@Drawables.Icon" minApiLevel="4.0.0" name="@Strings.Name" type="watchface">
+ <iq:application entry="StudioApp" id="{}" launcherIcon="@Drawables.Icon" minApiLevel="{}" name="@Strings.Name" type="watchface">
   <iq:products><iq:product id="{}"/></iq:products>
   <iq:permissions><iq:uses-permission id="SensorHistory"/></iq:permissions>
   <iq:languages><iq:language>eng</iq:language></iq:languages>
@@ -368,7 +417,13 @@ impl Design {
  </iq:application>
 </iq:manifest>
 "#,
-            self.id, self.device
+            self.id,
+            if self.pro.as_ref().is_some_and(|p| p.hands()) {
+                "4.2.1"
+            } else {
+                "4.0.0"
+            },
+            self.device
         )
     }
     fn code(&self) -> String {
@@ -499,7 +554,9 @@ impl Design {
         let tools = configured();
         if !tools.java.is_file()
             || !tools.jar.is_file()
-            || !devices().iter().any(|v| v["id"] == self.device)
+            || !devices()
+                .iter()
+                .any(|v| v["id"] == self.device && v["installed"] == true)
         {
             return Err("noSdk");
         }
@@ -666,6 +723,22 @@ mod tests {
                 && !code.contains('@')
         );
         assert!(!d.pro.as_ref().unwrap().has_time());
+        let mut hour = piece.clone();
+        hour["kind"] = json!("hand");
+        hour["size"] = json!(95);
+        let mut minute = hour.clone();
+        minute["source"] = json!(1);
+        d.pro = Some(make(vec![hour.clone(), minute.clone()]));
+        d.validate().unwrap();
+        assert!(d.pro.as_ref().unwrap().has_time());
+        assert!(d.code().contains("nightHand(233,233,95,0"));
+        assert!(!d.code().contains('@'));
+        minute["hidden"] = json!(true);
+        d.pro = Some(make(vec![hour.clone(), minute]));
+        assert!(!d.pro.as_ref().unwrap().has_time());
+        hour["motion"] = json!(4);
+        d.pro = Some(make(vec![hour]));
+        assert!(d.validate().is_err());
         piece["kind"] = json!("chart");
         d.pro = Some(make(vec![piece.clone()]));
         assert!(d.code().contains("chart(233,233,416,48"));
@@ -709,7 +782,7 @@ mod tests {
     #[ignore = "Uses a local Connect IQ SDK and exported synthetic editor fixtures"]
     fn studio_composer_sdk() {
         let path = PathBuf::from(std::env::var_os("WRISTQUAY_FIXTURES").unwrap());
-        for i in [0, 1] {
+        for i in [2, 3, 4, 0, 1] {
             let mut d: Design = load(&path.join(format!("ion{i}.json"))).unwrap();
             d.id = uuid().unwrap();
             d.save().unwrap();
@@ -721,6 +794,26 @@ mod tests {
             d.name.push('X');
             assert!(d.product().is_err());
         }
+    }
+    #[test]
+    fn screen_catalog_is_round_and_unique() {
+        let catalog = screens();
+        assert!(catalog.len() >= 70);
+        for (i, p) in catalog.iter().enumerate() {
+            assert!(catalog[..i].iter().all(|other| other["id"] != p["id"]));
+            assert_ne!(p["installed"], true);
+            assert!((218..=600).contains(&p["size"].as_u64().unwrap()));
+        }
+        assert!(
+            catalog
+                .iter()
+                .any(|p| p["id"] == "fr255s" && p["size"] == 218 && p["mip"] == true)
+        );
+        assert!(
+            catalog
+                .iter()
+                .any(|p| p["id"] == TARGET && p["size"] == 466)
+        );
     }
     #[test]
     fn designs_are_data() {

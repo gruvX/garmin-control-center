@@ -1,0 +1,1017 @@
+/* Photo stage. The live face sits inside the titanium frame. */
+.deviceDeck,
+.summit {
+  border-radius: 23px;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+}
+.deviceDeck {
+  background: var(--panel);
+  box-shadow: 0 12px 40px #0001;
+}
+.deviceDeck .summit {
+  border-radius: 0;
+}
+.deviceDeck:after,
+.summit:not(.deviceDeck .summit):after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid #bddeff1c;
+  border-radius: inherit;
+}
+.summit {
+  background: #071526;
+  color: #f5fbff;
+  min-height: clamp(290px, 38vh, 420px);
+  display: flex;
+  align-items: center;
+  --dx: 0;
+  --dy: 0;
+}
+.scenery,
+.scenery:after,
+.scenery:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.scenery:before {
+  inset: -3%;
+  background: var(--alpine) center 45% / cover no-repeat;
+  transform: translate3d(calc(var(--dx) * -10px), calc(var(--dy) * -8px), 0);
+  transition: transform 0.65s ease-out;
+}
+.scenery:after {
+  background:
+    linear-gradient(
+      90deg,
+      #061522fa,
+      #07172cdc 22%,
+      #04142566 43%,
+      transparent 60%,
+      #12223820 100%
+    ),
+    linear-gradient(0deg, #060f2094, transparent 58%, #07193333);
+}
+.summitText {
+  padding: 30px 0 30px clamp(27px, 3.2vw, 55px);
+  width: 52%;
+  position: relative;
+  z-index: 1;
+}
+.summit h2 {
+  color: #fff;
+  font-size: clamp(43px, 4.7vw, 72px);
+  letter-spacing: -0.05em;
+  line-height: 1.04;
+  font-weight: 650;
+  margin: 17px 0 12px;
+  overflow-wrap: anywhere;
+}
+.summit h2.long {
+  font-size: clamp(29px, 3.1vw, 48px);
+}
+.summit p,
+.summit small {
+  color: #dbe7f6;
+  font-weight: 450;
+  line-height: 1.45;
+  max-width: 43ch;
+  margin: 0;
+  font-size: 14px;
+  text-shadow: 0 1px 5px #061124cc;
+}
+.summit .copyHint {
+  font-size: 13px;
+  color: #c5d5e7;
+  margin-top: 8px;
+}
+.summit .status {
+  color: #ffc380;
+  background: #271c17a3;
+  box-shadow: inset 0 0 0 1px #ffc38038;
+  backdrop-filter: blur(14px);
+  padding: 6px 13px;
+}
+.summit .status.live {
+  color: #7bffcd;
+  background: #0d342aa6;
+  box-shadow: inset 0 0 0 1px #89ffce33;
+}
+.summit .status.demo {
+  color: #96ddff;
+  background: #103658ab;
+  box-shadow: inset 0 0 0 1px #92deff40;
+}
+.summit .row {
+  margin-top: 26px;
+}
+.summit button:not(.iconKey) {
+  min-height: 43px;
+  padding: 10px 17px;
+  font-size: 14px;
+}
+.summit .lime {
+  box-shadow: 0 6px 23px #020c1638;
+}
+.watchStage {
+  position: absolute;
+  inset: 0 1% 0 51%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  pointer-events: none;
+  perspective: 970px;
+}
+.floatCase {
+  position: relative;
+  aspect-ratio: 1;
+  width: min(94cqw, 97cqh);
+  filter: drop-shadow(0 26px 18px #020713a3) drop-shadow(0 5px 3px #01081799);
+  transform: rotateX(calc(var(--dy) * -12deg)) rotateY(calc(var(--dx) * 16deg))
+    rotateZ(9deg);
+  transition: transform 0.34s cubic-bezier(0.22, 0.74, 0.27, 1);
+}
+.floatCase .watch {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+#liveDial,
+.reflection {
+  position: absolute;
+  width: 65.6%;
+  height: 65.6%;
+  border-radius: 50%;
+  top: 17.2%;
+  left: 17.2%;
+}
+.reflection {
+  background: linear-gradient(
+    118deg,
+    transparent 22%,
+    #e0f6ff16 39%,
+    #ecf9ff07 46%,
+    #d1efff11 47%,
+    transparent 60%
+  );
+  background-size: 190% 100%;
+  background-position: calc(67% + var(--dx) * 120%) 0;
+  transition: background-position 0.48s ease-out;
+  box-shadow:
+    inset 0 3px 6px #000b,
+    inset 0 0 0 1px #0008;
+}
+.dialActions,
+.dialNav {
+  display: flex;
+  gap: 8px;
+}
+.dialActions {
+  position: absolute;
+  right: 17px;
+  bottom: 17px;
+  flex-direction: column;
+}
+.dialActions button,
+.dialNav button {
+  min-height: 34px;
+  width: 34px;
+  border-radius: 50%;
+}
+.dialActions svg,
+.dialNav svg {
+  width: 16px;
+}
+.instruments {
+  padding: 19px 0;
+  gap: 0;
+}
+.instrument {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(9px, 1vw, 16px);
+  background: none;
+  border: none;
+  padding: 1px 7px;
+  min-height: 52px;
+  border-radius: 0;
+}
+.instrument + .instrument {
+  border-left: 1px solid var(--line);
+}
+.instrument:enabled:hover {
+  background: none;
+  color: var(--accent);
+}
+.instrument:focus-visible {
+  outline-offset: -3px;
+}
+.instrument small,
+.dialCard small {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 480;
+  text-align: left;
+}
+.instrument b {
+  display: block;
+  text-align: left;
+  font: 600 clamp(19px, 1.65vw, 27px) / 1.2 var(--display);
+  letter-spacing: -0.02em;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.meterIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--meter);
+  flex-shrink: 0;
+  width: clamp(37px, 3.7vw, 53px);
+  aspect-ratio: 1;
+}
+[data-theme="ice"] .meterIcon {
+  filter: saturate(1.6) brightness(0.66);
+}
+.meterIcon svg:first-child {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+.meterIcon svg + svg {
+  width: 42%;
+  height: 42%;
+}
+.meterIcon svg {
+  transition: transform 0.25s;
+}
+.instrument:enabled:hover .meterIcon svg + svg {
+  transform: scale(1.2);
+}
+.blockTitle {
+  margin: 21px 0 13px;
+}
+.blockTitle h3 {
+  margin: 0;
+}
+.blockTitle > button {
+  color: var(--accent);
+  border: 0;
+  background: none;
+  padding: 6px 4px;
+  min-height: 33px;
+  font-weight: 580;
+  gap: 5px;
+}
+.blockTitle > button svg {
+  width: 16px;
+}
+.catalog,
+.themes,
+.speedKeys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.1vw, 20px);
+}
+.dialCard {
+  display: flex;
+  padding: 17px 10px;
+  justify-content: center;
+  gap: clamp(9px, 1vw, 19px);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse at 23% 60%,
+      color-mix(in srgb, var(--tint) 11%, transparent),
+      transparent 82%
+    ),
+    var(--panel);
+}
+.dialCard canvas {
+  width: 44%;
+  max-width: 125px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 2px 3px #000c,
+    0 6px 17px #02061263,
+    0 0 0 3px #a4c5ec19;
+  transition: transform 0.32s cubic-bezier(0.25, 0.7, 0.25, 1.1);
+}
+.dialCard:hover canvas {
+  transform: scale(1.066) rotate(-4deg);
+}
+.dialCard:hover {
+  transform: translateY(-2px);
+}
+.dialCard b {
+  font-size: clamp(13px, 1.13vw, 18px);
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+.dialCard span {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.dialCard small {
+  margin-top: 4px;
+}
+.dialCard > svg {
+  position: absolute;
+  right: 9px;
+  top: 8px;
+  width: 16px;
+  color: var(--accent);
+}
+.dialCard.picked,
+.skin.picked,
+.dialCard.picked:hover {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--mix);
+}
+.catalog:not(.short) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.catalog:not(.short) .dialCard {
+  padding: 20px;
+  gap: 22px;
+}
+.speedKeys button {
+  justify-content: flex-start;
+  min-height: 54px;
+  border-radius: 14px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 13px;
+}
+.speedKeys svg {
+  color: var(--accent);
+}
+.skin {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 9px;
+  border-radius: 15px;
+  --mini: #0a101a;
+  --pin: #78d8ff;
+}
+.skin1 {
+  --mini: #211b18;
+  --pin: #ffab77;
+}
+.skin2 {
+  --mini: #1f1933;
+  --pin: #ba9aff;
+}
+.skin3 {
+  --mini: #e1ecf4;
+  --pin: #096d9c;
+}
+.skin b {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px;
+  font-weight: 600;
+}
+.skin svg {
+  color: var(--accent);
+}
+.skin span {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.68;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, var(--mini) 24%, transparent 24%),
+    linear-gradient(0deg, var(--mini) 25%, transparent 25%),
+    var(--alpine) center 37% / cover;
+}
+.skin span:after {
+  content: "";
+  position: absolute;
+  top: 16%;
+  left: 4%;
+  height: 9%;
+  width: 15%;
+  border-radius: 5px;
+  background: var(--pin);
+  box-shadow:
+    0 17px #8997ae40,
+    0 34px #8997ae40;
+}
+.spotlight {
+  padding: 0;
+  max-height: 80vh;
+  width: min(680px, 74vw);
+  overflow: hidden;
+}
+.lookup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 17px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+}
+.lookup input {
+  flex: 1;
+  background: none;
+  border: 0;
+  color: var(--text);
+  outline: none;
+  cursor: text;
+  font-weight: 440;
+  font-size: 17px;
+}
+.lookup button {
+  color: var(--soft);
+  background: none;
+  border: none;
+}
+#matches {
+  max-height: 57vh;
+  overflow: auto;
+  padding: 8px;
+}
+#matches button {
+  width: 100%;
+  border: 0;
+  justify-content: flex-start;
+  padding: 12px;
+  color: var(--soft);
+  gap: 14px;
+  text-align: left;
+}
+#matches b {
+  font-weight: 550;
+  color: var(--text);
+}
+#matches small {
+  margin-left: auto;
+  font-size: 12px;
+  text-align: right;
+}
+#matches button.hit {
+  color: var(--accent);
+  background: var(--mix);
+}
+#matches p {
+  padding: 5px 15px;
+}
+
+/* Studio uses the same workspace accents, keeping a neutral canvas for colour work. */
+#app.editing {
+  --acid: var(--accent);
+  --panel: var(--nav);
+  --edge: var(--line);
+  --light: var(--text);
+  --soft: color-mix(in srgb, var(--text) 67%, var(--nav));
+  color-scheme: inherit;
+  background: var(--base);
+  line-height: 1.26;
+}
+.workshop .studioTools,
+.workshop .addStrip,
+.workshop .transport,
+.workshop .gallery {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.workshop .studioTools {
+  padding-inline: 19px;
+  height: 62px;
+}
+.workshop .studioTools strong {
+  color: var(--text);
+}
+.workshop button:not(.ib, .make, .picked, .chosen, .photoBtn),
+.workshop input:not([type="color"], [type="range"]),
+.workshop select {
+  background-color: var(--raise);
+  color: var(--text);
+  border-color: var(--line);
+}
+.workshop button:not(.make, .chosen):enabled:hover {
+  border-color: var(--acid);
+  color: var(--text);
+  background-color: var(--mix);
+}
+.workshop .switcher,
+.workshop .tabLine {
+  background: var(--base);
+}
+.workshop :is(.switcher, .tabLine) button:not(.chosen),
+.workshop .layerRow button:not(.chosen),
+.workshop .addStrip button:not(.chosen) {
+  background: none;
+  border-color: transparent;
+  color: var(--soft);
+}
+.workshop .make,
+.workshop .make:enabled:hover {
+  background: var(--accent);
+  color: var(--on);
+  border-radius: 10px;
+}
+.workshop button.chosen,
+.workshop .picked,
+.workshop .selected,
+.workshop .gallery button.picked,
+.workshop :is(.switcher, .tabLine) button.chosen {
+  background-color: var(--mix);
+  color: var(--acid);
+  border-color: var(--acid);
+}
+.workshop .bench {
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 42%, var(--base) 90%),
+    radial-gradient(
+        color-mix(in srgb, var(--soft) 18%, transparent) 1px,
+        transparent 1px
+      )
+      center/18px 18px,
+    var(--base);
+}
+.workshop .bench:before {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--flair) 17%, transparent),
+    transparent 68%
+  );
+}
+.workshop .deviceArt {
+  filter: drop-shadow(0 15px 20px #0007);
+}
+.workshop .backPlate,
+.workshop .pieceList .selected {
+  background: var(--mix);
+  border-color: var(--edge);
+}
+.workshop .inspector,
+.workshop .trackList {
+  scrollbar-color: var(--line) transparent;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.55;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes needle {
+  from {
+    stroke-dasharray: 0 133;
+  }
+}
+@keyframes rotateIcon {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0.45;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+@keyframes announce {
+  from {
+    opacity: 0.3;
+    transform: scale(0.97);
+  }
+}
+.arrive {
+  animation: arrive 0.23s ease-out;
+}
+.arrive .meterIcon circle + circle {
+  animation: needle 0.7s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+dialog[open] {
+  animation: reveal 0.17s ease-out;
+}
+.loading [data-action="scan"] svg {
+  animation: rotateIcon 1.2s linear infinite;
+}
+#liveDial {
+  animation: announce 0.2s ease-out;
+}
+:root.still *,
+:root.still *:before,
+:root.still *:after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.still .dialCard:hover canvas,
+.still button:enabled:hover {
+  transform: none;
+}
+:root.compact .setting {
+  min-height: 44px;
+  padding: 8px 0;
+}
+.compact .setting .explain {
+  margin-top: 2px;
+  font-size: 12px;
+}
+.compact .setting select,
+.compact .setting input {
+  min-height: 34px;
+  padding-block: 6px;
+}
+.compact nav button {
+  min-height: 36px;
+  padding-block: 7px;
+}
+.compact header {
+  height: 65px;
+}
+.compact .summit {
+  min-height: 250px;
+}
+.compact .summitText {
+  padding-block: 21px;
+}
+.compact .infoRow {
+  padding-block: 6px;
+}
+.compact .readings,
+.compact .instruments {
+  padding-block: 11px;
+}
+@media (min-width: 1450px) {
+  .summitText {
+    width: 48%;
+  }
+  .catalog.short .dialCard {
+    padding-block: 22px;
+  }
+}
+@media (max-width: 1180px) {
+  .dock {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dock p {
+    max-width: none;
+    display: inline;
+    margin-left: 10px;
+  }
+  .dock .row {
+    margin-left: auto;
+  }
+  .catalog.short .dialCard {
+    flex-direction: column;
+    gap: 10px;
+    padding-block: 14px;
+  }
+  .short .dialCard canvas {
+    width: 58%;
+    max-width: 100px;
+  }
+  .short .dialCard span,
+  .short .dialCard small {
+    text-align: center;
+  }
+  .instrument {
+    gap: 7px;
+  }
+  .instrument small {
+    font-size: 11.5px;
+  }
+  .readings > div {
+    padding-inline: 14px;
+  }
+  .readings label {
+    min-height: 36px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .infoBox {
+    padding: 16px;
+  }
+  .infoGrid {
+    gap: 12px;
+  }
+  .tabs button {
+    padding: 7px 10px;
+  }
+  .summit button:not(.iconKey) {
+    font-size: 13px;
+    padding: 9px 13px;
+  }
+  .summitText {
+    width: 53%;
+  }
+}
+@media (max-width: 1060px) {
+  #app:not(.editing) {
+    grid-template-columns: 184px minmax(0, 1fr);
+  }
+  aside {
+    padding-inline: 10px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 7px;
+    padding-left: 7px;
+  }
+  nav button {
+    font-size: 13px;
+    padding: 10px;
+    gap: 9px;
+  }
+  header .finder:has(+ button) {
+    min-width: 40px;
+    padding: 7px 10px;
+  }
+  header .finder span,
+  header .finder kbd {
+    display: none;
+  }
+  .dialActions {
+    right: 10px;
+    bottom: 10px;
+  }
+  .dialActions button {
+    width: 30px;
+    min-height: 30px;
+  }
+  .catalog:not(.short) .dialCard {
+    gap: 12px;
+    padding: 14px 9px;
+  }
+  .catalog:not(.short) .dialCard canvas {
+    width: 40%;
+  }
+  .summitText {
+    width: 54%;
+    padding: 23px 0 23px 23px;
+  }
+  .summit p {
+    font-size: 13px;
+  }
+  .summit .row {
+    gap: 7px;
+    margin-top: 18px;
+  }
+  .speedKeys {
+    grid-template-columns: 1fr 1fr;
+  }
+  .watchStage {
+    inset: 0 2% 0 52%;
+  }
+  .floatCase {
+    width: min(86cqw, 97cqh);
+  }
+  .instruments {
+    padding-block: 15px;
+  }
+  .meterIcon {
+    width: 32px;
+  }
+  .instrument b {
+    font-size: 17px;
+  }
+  .tabs {
+    gap: 5px;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 970px) {
+  .infoGrid:not(.aboutLinks) {
+    grid-template-columns: 1fr;
+  }
+  .readings strong {
+    font-size: 22px;
+  }
+  .themes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .instrument {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .instrument b,
+  .instrument small {
+    text-align: center;
+  }
+  .summit .row button:not(.iconKey) {
+    padding-inline: 10px;
+  }
+  .summitText {
+    width: 55%;
+  }
+  header {
+    gap: 8px;
+  }
+  header .row {
+    gap: 7px;
+  }
+  header .status {
+    font-size: 11px;
+    padding-inline: 8px;
+  }
+  .dialCard small {
+    font-size: 11px;
+  }
+}
+@media (max-height: 740px) {
+  header {
+    height: 68px;
+  }
+  .summit {
+    min-height: 265px;
+  }
+  aside {
+    padding-block: 15px;
+  }
+  aside small {
+    margin: 18px 13px 6px;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav button {
+    min-height: 37px;
+    padding-block: 8px;
+  }
+  footer {
+    padding-top: 12px;
+  }
+  footer nav {
+    padding-block: 9px;
+  }
+  .workshop .studioTools {
+    height: 53px;
+  }
+  .summitText {
+    padding-block: 20px;
+  }
+  .blockTitle {
+    margin-block: 14px 8px;
+  }
+  .dock {
+    padding-block: 10px;
+  }
+}
+
+.summit p {
+  max-width: 48ch;
+}
+.summit .copyHint {
+  max-width: 40ch;
+}
+.summitText p {
+  white-space: normal;
+}
+.workshop .photoBtn,
+.workshop .backPlate {
+  background: var(--mix);
+  border-color: var(--edge);
+  color: var(--accent);
+}
+.workshop .ib svg {
+  color: inherit;
+}
+.workshop .pieceList .group {
+  color: var(--soft);
+}
+.workshop .canvasBar {
+  gap: 5px;
+}
+.workshop .canvasBar > .switcher {
+  flex-shrink: 0;
+}
+.workshop .canvasBar > div:last-child .ib {
+  width: 29px;
+}
+@media (max-width: 1110px) {
+  .workshop .canvasBar {
+    padding-inline: 7px;
+  }
+  .workshop .canvasBar > span {
+    display: none;
+  }
+}
+.inspect {
+  width: min(1040px, 94vw);
+  max-height: 92vh;
+  padding: 23px 28px;
+  background: var(--nav);
+}
+.inspect .blockTitle {
+  margin: 0 0 16px;
+}
+.inspect .blockTitle button {
+  padding: 0;
+}
+.dialCompare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.dialCompare figure {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  gap: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 40%, var(--raise), var(--base));
+  padding: 22px 10px 12px;
+}
+.dialCompare figure > div {
+  display: grid;
+  place-items: center;
+  width: min(94%, 53vh, 466px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #ffffff38,
+    0 0 0 6px #05080f,
+    0 0 0 7px #94adc144,
+    0 12px 26px #0204159e;
+}
+.dialCompare canvas {
+  display: block;
+  width: 100%;
+  border-radius: 50%;
+  background: #000;
+}
+.dialCompare figcaption,
+.bottomCompare {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.dialCompare figcaption {
+  width: 94%;
+  font-weight: 550;
+}
+.dialCompare button {
+  min-height: 33px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.bottomCompare {
+  margin-top: 15px;
+  color: var(--soft);
+}
+.binToggle,
+.binToggle:enabled:hover {
+  display: flex;
+  gap: 12px;
+  padding: 6px 3px 6px 14px;
+  background: none;
+  border: none;
+  color: var(--soft);
+}
+.binToggle[aria-checked="true"] {
+  color: var(--accent);
+}
+.binToggle i {
+  display: flex;
+  align-items: center;
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px var(--line);
+  width: 44px;
+  height: 25px;
+  border-radius: 18px;
+  padding: 4px;
+  transition: background 0.22s;
+}
+.binToggle i:after {
+  content: "";
+  width: 17px;
+  height: 17px;
+  background: var(--soft);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0005;
+  transition: transform 0.23s cubic-bezier(0.15, 0.83, 0.33, 1.3);
+}
+.binToggle[aria-checked="true"] i {
+  background: var(--accent);
+  box-shadow: none;
+}
+.binToggle[aria-checked="true"] i:after {
+  background: var(--on);
+  transform: translateX(19px);
+}

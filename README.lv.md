@@ -1,16 +1,24 @@
-# WristQuay
+# WristQuay 4.0 · Garmin ciparnīcu redaktors operētājsistēmai Windows
+
+[**Lejupielādēt Windows x64 versiju ↓**](https://github.com/gruvX/garmin-control-center/releases/download/v4.0.0/WristQuay-4.0.0-win-x64.zip) · [Laidiena piezīmes un SHA-256](https://github.com/gruvX/garmin-control-center/releases/tag/v4.0.0) · [English](README.md) · [Русский](README.ru.md)
+
+**WristQuay 4.0** piedāvā deviņas rediģējamas ciparnīcas. Sadaļā **Ciparnīcas** izvēlies stilu un atver priekšskatījumu, lai salīdzinātu aktīvo ekrānu ar Always On. PNG pogas saglabā apaļus 466 × 466 attēlus mapē `%LOCALAPPDATA%\GarminControlCenter\Studio\Previews`. Laiks ir no datora, aktivitāšu dati ir piemēri. Priekšskatījums neko neinstalē pulkstenī.
+
+**Ctrl + K** meklē iestatījumus, sadaļas un ciparnīcas. Atzīmē iestatījumu ar zvaigznīti, lai to redzētu pārskatā. **Ctrl + Z** atsauc izmaiņas, **Ctrl + Y** tās atjauno. Pirms ielādes salīdzini kopijas ar pašreizējiem datiem. Sadaļā **Izskats** pieejamas četras tēmas, animācijas un kompaktais skats. Izvēle tiek saglabāta datorā.
 
 Windows lietotne Garmin pulksteņa iestatījumu apskatei, dublēšanai un rediģēšanai, izmantojot USB. Garmin konts nav nepieciešams. Neatkarīgs projekts, ko Garmin neizstrādā un neatbalsta.
 
-[Lejupielādēt Windows x64 versiju](https://github.com/gruvX/garmin-control-center/releases/latest) · [English](README.md) · [Русский](README.ru.md)
 
 ![Iestatījumu redaktors ar parauga datiem](docs/latvian.png)
+
+> [!IMPORTANT]
+> Katalogā ir 70 apaļo ekrānu profili. USB funkcijas ir atkarīgas no modeļa un programmaparatūras. Ierakstīšana ir eksperimentāla. Pirms izmaiņām izveido kopiju. Tieša instalēšana no studijas pieejama tikai fēnix 9 Pro inReach 51 mm.
 
 ## Izmēģini bez pulksteņa
 
 Pēc instalēšanas lietotnes mapē atver PowerShell un palaid `.\wristquay.exe --demo`. Demonstrācijas režīmā tiek izmantoti parauga dati. Izmaiņas pulkstenī ierakstīt nevar.
 
-**WristQuay 3.3** ir viena Rust programma. USB, FIT, dublējumi un papildu rīki darbojas bez .NET. Saskarni attēlo Microsoft Edge WebView2. Aizver iepriekšējo versiju un izpako jauno atsevišķā mapē. Esošie šifrētie dublējumi ir pieejami ar to pašu Windows kontu. Lasīšana, dublēšana un izmaiņu priekšskatījums ir pārbaudīti arī ar fēnix 9 Pro inReach 51 mm (8.26). Ja nav pieejams pašreizējais uzlādes līmenis, programma parāda pēdējo žurnāla mērījumu ar UTC laiku.
+**WristQuay 4.0** ir viena Rust programma. USB, FIT, dublējumi un papildu rīki darbojas bez .NET. Saskarni attēlo Microsoft Edge WebView2. Aizver iepriekšējo versiju un izpako jauno atsevišķā mapē. Esošie šifrētie dublējumi ir pieejami ar to pašu Windows kontu. Lasīšana, dublēšana un izmaiņu priekšskatījums ir pārbaudīti arī ar fēnix 9 Pro inReach 51 mm (8.26). Ja nav pieejams pašreizējais uzlādes līmenis, programma parāda pēdējo žurnāla mērījumu ar UTC laiku.
 
 ## Ciparnīcu studija
 
@@ -24,7 +32,9 @@ Izvēlies laika, datuma, teksta vai datu slāni. Maini tā pozīciju ar peli, ko
 
 Saglabājot projektu, arī demonstrācijas režīmā, lietotne atjauno Monkey C pirmkodu mapē %LOCALAPPDATA%\GarminControlCenter\Studio\Projects. Pirms manuālas rediģēšanas nokopē mapi **Generated**. Projekts satur samazinātu visa fotoattēla kopiju, arī daļas ārpus kadra. Būvējumā ir ciparnīcas fons. Glabā šos failus privāti.
 
-Lai izveidotu `.prg`, vajadzīga Java un [Garmin Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) ar pulksteņa profilu. Ja vajadzīgs, norādi `java.exe` un `bin/monkeybrains.jar`. Izvēlies AMOLED profilu, kas atbalsta ciparnīcas un kura platums un augstums ir vienādi, no 360 līdz 600 pikseļiem. Pārbaudi ciparnīcu savā ierīcē. No studijas failu var nosūtīt tikai uz fēnix 9 Pro inReach 51 mm pēc apstiprinājuma.
+Izvēlies **Analogs** vai **Hibrīds**, vai sāc ar tukšu ciparnīcu. Pievieno skalu un trīs rādītājus. Importē PNG vai SVG ar galu uz augšu. Ar slīdni pārbaudi laiku, paātrini priekšskatījumu 60× vai 720× un ar **Tagad** atgriezies pie vietējā laika. Always On režīmā paliek stundu un minūšu rādītāji. Ar `wristquay.exe --studio` redaktors atveras bez USB pārbaudes.
+
+Lai izveidotu `.prg`, vajadzīga Java un [Garmin Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) ar pulksteņa profilu. Ja vajadzīgs, norādi `java.exe` un `bin/monkeybrains.jar`. Pieejami 70 apaļo AMOLED un MIP ekrānu profili no 218 līdz 466 pikseļiem. Meklē modeli vai izmēru. Būvēšanai nepieciešams instalēts profils, rādītājiem vajag vismaz Connect IQ 4.2.1. Pārbaudi ciparnīcu savā ierīcē. No studijas failu var nosūtīt tikai uz fēnix 9 Pro inReach 51 mm pēc apstiprinājuma.
 
 Atsevišķu lokālu parakstīšanas atslēgu aizsargā Windows DPAPI. Kompilēšanas laikā lietotne izveido pagaidu failu ar nešifrētu atslēgu. Nepublicē Studio mapi.
 
@@ -34,7 +44,7 @@ Atsevišķu lokālu parakstīšanas atslēgu aizsargā Windows DPAPI. Kompilēš
 2. Sagaidi Garmin Express atjauninājumu beigas un aizver to. Pievieno vienu pulksteni ar USB datu kabeli. Izvēlies MTP vai noņemamā diska režīmu.
 3. Palaid `wristquay.exe`. Sākumā programma izmanto Windows displeja valodu. Valodu izvēlnē kreisajā pusē vari izvēlēties latviešu, angļu vai krievu valodu. Citām Windows valodām noklusējums ir angļu.
 4. Izvēlies **Atjaunot** un **Veidot kopiju**. Šifrētās kopijas un melnraksti glabājas atsevišķi katram pulkstenim pašreizējā Windows lietotāja profilā.
-5. Sadaļā **Iestatījumi** izmēģini vienu viegli atceļamu izmaiņu. Izvēlies **Pārbaudīt izmaiņas**, lai pārbaudītu melnrakstu atmiņā. **Sūtīt uz pulksteni** pieprasa apstiprinājumu.
+5. Sadaļā **Iestatījumi** izmēģini vienu viegli atceļamu izmaiņu. Izvēlies **Pārskatīt izmaiņas**, lai pārbaudītu melnrakstu atmiņā. **Sūtīt uz pulksteni** pieprasa apstiprinājumu.
 6. Sagaidi pārsūtīšanas beigas. Atvieno pulksteni, sagaidi ciparnīcu un pievieno pulksteni vēlreiz. Izvēlies **Atjaunot**. Rezultātu pārbaudi arī pulkstenī.
 
 ## Saderība

@@ -94,7 +94,13 @@ function preset(i = 0) {
   return d;
 }
 function migrate(d) {
-  if (d.art) return d;
+  if (d.art) {
+    // v3.3 used a fixed 13-unit graduation and an unused default height of 52.
+    for (const p of d.pro?.layers || [])
+      if (p.kind === "ticks" && p.height === 52 && p.source === 0)
+        p.height = 13;
+    return d;
+  }
   const a = preset([4, 5, 3][d.layout]).art;
   a.scene = 0;
   a.font = 0;
@@ -117,7 +123,7 @@ function migrate(d) {
   return d;
 }
 /*DESIGNER*/
-let face = designer.create(),
+let face = designer.example(true),
   studioState = null,
   studioTab = 0,
   asleep = false,
@@ -366,7 +372,7 @@ function paintFace(canvas, f, sleep = false, now = new Date()) {
     if (canvas.id === "dial") {
       if (!underlay) underlay = plate(f, editorTarget());
       q.drawImage(underlay, 0, 0, 466, 466);
-    } else q.drawImage(plate(f, 220), 0, 0, 466, 466);
+    } else q.drawImage(plate(f, Math.min(canvas.width, 466)), 0, 0, 466, 466);
     if (f.seconds !== 2)
       for (let i = 0; i < 60; i++) {
         const rad = (i * Math.PI) / 30,
@@ -478,13 +484,7 @@ function bounds(i) {
   return [a.x[i] - w / 2, a.y[i] - h / 2, w, h];
 }
 
-const frameSVG =
-  watch()
-    .split("<g font-family")[0]
-    .replace('class="watch"', 'class="case"')
-    .replace('viewBox="-192 -174 384 348"', 'viewBox="-157 -157 314 314"')
-    .replace("rotate(10)", "rotate(0)") + "</g></svg>";
-
+const frameSVG = watch();
 document.documentElement.style.setProperty(
   "--alpine",
   "url(" + alpine.src + ")",
@@ -531,7 +531,7 @@ function repaint() {
   }
 }
 setInterval(() => {
-  if (page === "studio" && !document.hidden)
+  if (page === "studio" && !document.hidden && !designer.animating())
     paintFace($("#dial"), face, asleep);
 }, 1000);
 function studioResult(r, last) {
@@ -542,6 +542,7 @@ function studioResult(r, last) {
     studioMessage = "";
     startEdit();
   } else {
+    const initial = !studioState;
     studioState = r;
     if (r.selected) {
       face.id = r.selected;
@@ -551,10 +552,12 @@ function studioResult(r, last) {
       redoStack = [];
     }
     if (
+      initial &&
       !face.id &&
       !studioDirty &&
       r.devices.length &&
-      !r.devices.some((d) => d.id === face.device)
+      r.devices[0].installed &&
+      !r.devices.some((d) => d.installed && d.id === face.device)
     )
       face.device = r.devices[0].id;
     studioMessage = r.problem
@@ -845,7 +848,7 @@ function studio() {
             "Always On",
             select(
               "aod",
-              [byLayer(0), L("Off", "Отключён", "Izslēgts")],
+              [designer.aodLabel(), L("Off", "Отключён", "Izslēgts")],
               face.aod,
               [1, 2],
             ),
@@ -959,15 +962,30 @@ function studio() {
       sec() +
       format();
   } else {
+    fields +=
+      '<div class="modelSearch"><input type="search" id="modelQuery" placeholder="' +
+      L("Find a model", "Найти модель", "Meklēt modeli") +
+      '">' +
+      ib(
+        "refreshDevices",
+        "redo",
+        L(
+          "Refresh SDK profiles",
+          "Обновить профили SDK",
+          "Atjaunot SDK profilus",
+        ),
+      ) +
+      "</div>";
     fields += row(
       L("Device", "Модель", "Modelis"),
       select(
         "device",
-        devices.map((d) => d.name),
+        devices.map(designer.modelName),
         face.device,
         devices.map((d) => d.id),
       ),
     );
+    fields += '<div id="modelMatches"></div>';
     const tool = (name, ok, action) =>
       '<div class="studioRow">' +
       name +
@@ -990,7 +1008,7 @@ function studio() {
         "Kompilators izmanto atsevišķu Studio atslēgu. Saglabājot tiek izveidots Monkey C kods.",
       ) +
       "</p>";
-    if (!devs.some((d) => d.id === face.device))
+    if (!devs.some((d) => d.id === face.device && d.installed))
       fields += "<p>" + t("noSdk") + "</p>";
     if (studioMessage)
       fields += '<p class="studioNote">' + esc(studioMessage) + "</p>";
@@ -1080,6 +1098,17 @@ function studio() {
     picker +
     ib("copyFace", "copy", L("Duplicate", "Копия", "Kopija")) +
     "</div>" +
+    '<label class="screenPicker">' +
+    L("Display", "Экран", "Ekrāns") +
+    select(
+      "device",
+      devices.map(designer.modelName),
+      face.device,
+      devices.map((d) => d.id),
+    ) +
+    "<small>" +
+    designer.status(devices.find((d) => d.id === face.device)) +
+    "</small></label>" +
     designer.choices() +
     (face.pro ? "" : title(tabs[1])) +
     stack +
@@ -1097,6 +1126,7 @@ function studio() {
     "</span>" +
     mode +
     "<div>" +
+    ib("expandDial", "focus", t("previewFace")) +
     ib("grid", "grid", L("Grid", "Сетка", "Režģis"), showGrid) +
     ib("case", "studio", L("Case", "Корпус", "Korpuss"), showCase) +
     '</div></div><div class="frame"><div class="deviceArt ' +
@@ -1109,7 +1139,9 @@ function studio() {
       "Местное время · примеры данных",
       "Vietējais laiks · parauga dati",
     ) +
-    "</div></div>" +
+    "</div>" +
+    (face.pro ? designer.transport() : "") +
+    "</div>" +
     (face.pro
       ? designer.toolbar()
       : '<div class="gallery">' +
@@ -1143,6 +1175,7 @@ function studio() {
   );
 }
 function startEdit() {
+  designer.resetClock();
   designer.setIndex(-1);
   undoStack = [];
   redoStack = [];
@@ -1193,6 +1226,13 @@ function pick(i) {
 }
 function studioAction(action, arg) {
   const a = face.art;
+  if (action === "refreshDevices") return send("studioList");
+  if (action === "selectScreen") {
+    const menu = $(".screenPicker select");
+    menu.value = arg;
+    if (menu.value) menu.dispatchEvent(new Event("change", { bubbles: true }));
+    return;
+  }
   if (designer.action(action, arg)) return;
   if (action === "editTab") {
     if (face.pro && arg === "0") designer.setIndex(-1);
@@ -1399,8 +1439,9 @@ document.addEventListener("change", (e) => {
     }
     if (el.value) send("studioOpen", { design: { ...preset(), id: el.value } });
     else {
+      const device = face.device;
       face = designer.create(true);
-      face.device = studioState.devices[0]?.id || face.device;
+      face.device = device;
       studioDirty = false;
       studioBuilt = false;
       studioMessage = "";
@@ -1418,6 +1459,7 @@ document.addEventListener("change", (e) => {
     else if (["tint", "hour12", "day_first"].includes(k))
       face[k] = el.value === "1";
     else (k in a ? a : face)[k] = +el.value;
+    if (k === "device") studioBuilt = false;
     if (k === "aod") asleep = true;
     if (k === "layout") {
       const p = preset(face.layout === 0 ? 0 : face.layout === 1 ? 5 : 3).art;
@@ -1579,6 +1621,7 @@ document.addEventListener("keydown", (e) => {
   if (
     page !== "studio" ||
     request ||
+    $("#modal").open ||
     ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)
   )
     return;
@@ -1612,4 +1655,31 @@ document.addEventListener("keydown", (e) => {
     466,
   );
   markEdit();
+});
+
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "modelQuery") return;
+  const simplify = (s) =>
+    s
+      .normalize("NFD")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  const query = simplify(e.target.value);
+  const hits = (studioState?.devices || []).filter((d) =>
+    [d.name, d.id, String(d.size)].some((v) => simplify(v).includes(query)),
+  );
+  $("#modelMatches").innerHTML = !query
+    ? ""
+    : hits.length
+      ? hits
+          .map((d) =>
+            btn(
+              designer.modelName(d),
+              "selectScreen:" + d.id,
+              "",
+              d.id === face.device ? "chosen" : "",
+            ),
+          )
+          .join("")
+      : "<p>" + tr("No matches", "Ничего не найдено", "Nav atrasts") + "</p>";
 });

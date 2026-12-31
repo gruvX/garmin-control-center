@@ -14,6 +14,8 @@ use std::collections::BTreeMap;
 #[serde(default, deny_unknown_fields)]
 pub struct Action {
     cmd: String,
+    preferences: Option<Preferences>,
+    image: Option<String>,
     design: Option<crate::studio::Design>,
     edits: Edits,
     language: String,
@@ -21,6 +23,76 @@ pub struct Action {
     topic: usize,
     from: u32,
     to: u32,
+}
+#[derive(Default, Deserialize, serde::Serialize)]
+#[serde(default, deny_unknown_fields)]
+struct Preferences {
+    theme: u8,
+    motion: u8,
+    compact: bool,
+    dial: u8,
+    favorites: Vec<String>,
+}
+impl Preferences {
+    fn valid(&self) -> bool {
+        let fields = fit::schema();
+        self.theme < 4
+            && self.motion < 3
+            && self.dial < 9
+            && self.favorites.len() <= fields.len()
+            && self
+                .favorites
+                .iter()
+                .all(|key| fields.iter().any(|f| f.key == *key && f.editable))
+    }
+    fn load() -> Self {
+        std::fs::read(vault::base().join("appearance.json"))
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Self>(&b).ok())
+            .filter(Self::valid)
+            .unwrap_or_default()
+    }
+    fn save(&self) -> Result<()> {
+        require(self.valid())?;
+        let root = vault::base();
+        std::fs::create_dir_all(&root).map_err(|_| "vault")?;
+        let tmp = root.join("appearance.tmp");
+        std::fs::write(&tmp, serde_json::to_vec(self).map_err(|_| "vault")?)
+            .map_err(|_| "vault")?;
+        std::fs::rename(tmp, root.join("appearance.json")).map_err(|_| "vault")
+    }
+}
+#[test]
+fn preference_limits() {
+    assert!(Preferences::default().valid());
+    assert!(
+        Preferences {
+            favorites: vec!["depth".into()],
+            ..Preferences::default()
+        }
+        .valid()
+    );
+    assert!(
+        !Preferences {
+            favorites: vec!["unknown".into()],
+            ..Preferences::default()
+        }
+        .valid()
+    );
+    assert!(
+        !Preferences {
+            dial: 9,
+            ..Preferences::default()
+        }
+        .valid()
+    );
+    assert!(
+        !Preferences {
+            theme: 4,
+            ..Preferences::default()
+        }
+        .valid()
+    );
 }
 struct Session {
     d: Device,
@@ -149,6 +221,46 @@ fn demo() -> Result<(Session, Value)> {
         json!({"mode":"demo","name":d.name,"version":d.version,"free":19.5,"total":32,"battery":84,"queue":0,"apps":1,"errors":0,"canImport":true,"send":false,"original":true}),
     ))
 }
+fn transfer(delta: &Edits, phase: &str, mut read: impl FnMut(&str) -> Option<u32>) -> Value {
+    let items: Vec<_> = delta
+        .iter()
+        .map(|(key, n)| json!({"key":key,"expected":n,"actual":read(key)}))
+        .collect();
+    let state = if phase == "compare" {
+        if !items.is_empty() && items.iter().all(|i| i["expected"] == i["actual"]) {
+            "verified"
+        } else {
+            "mismatch"
+        }
+    } else {
+        phase
+    };
+    json!({"state":state,"items":items})
+}
+#[test]
+fn transfer_requires_all_values_from_device() {
+    let edits = Edits::from([("power".into(), 0), ("depth".into(), 1)]);
+    assert_eq!(transfer(&edits, "queued", |_| None)["state"], "queued");
+    assert_eq!(
+        transfer(&edits, "compare", |_| Some(0))["state"],
+        "mismatch"
+    );
+    assert_eq!(
+        transfer(&edits, "compare", |k| edits
+            .get(k)
+            .copied()
+            .filter(|x| *x != 0))["state"],
+        "mismatch"
+    );
+    assert_eq!(
+        transfer(&edits, "compare", |k| edits.get(k).copied())["state"],
+        "verified"
+    );
+    assert_eq!(
+        transfer(&Edits::new(), "compare", |_| None)["state"],
+        "mismatch"
+    );
+}
 impl Session {
     fn fill(&self, out: &mut Value, lang: &Language, experimental: bool) -> Result<()> {
         let Self {
@@ -158,6 +270,28 @@ impl Session {
             focus,
             live,
         } = self;
+        if let Some(p) = v.get::<Value>("pending")? {
+            if p["Unit"] == d.unit {
+                let changes: Edits =
+                    serde_json::from_value(p["Changes"].clone()).map_err(|_| "vault")?;
+                out["transfer"] =
+                    transfer(&changes, if *live { "queued" } else { "detached" }, |_| {
+                        None
+                    });
+            }
+        } else if out.get("transfer").is_none() {
+            if let Some(p) = v.get::<Value>("last")? {
+                if p["Unit"] == d.unit && p["Transfer"].is_object() {
+                    out["previous"] = p["Transfer"].clone()
+                }
+            }
+        }
+        if !*live
+            && v.get::<Value>("focus-sent")?
+                .is_some_and(|p| p["Unit"] == d.unit)
+        {
+            out["profileDetached"] = json!(true);
+        }
         let mut history = vec![];
         for p in v.paths().iter().take(100) {
             if let Ok((old, files)) = snapshot(p, d) {
@@ -243,34 +377,32 @@ impl Session {
         if let Some(p) = v.get::<Value>("pending")? {
             if p["Unit"] == d.unit
                 && !s.exists("NewFiles/Settings.fit")?
-                && s.files("NewFiles").is_ok()
+                && s.files("NewFiles").is_ok_and(|list| {
+                    !list.iter().any(|name| {
+                        name.eq_ignore_ascii_case("Settings.fit")
+                            || name.to_ascii_lowercase().ends_with(".tmp")
+                    })
+                })
             {
                 let delta: Edits =
                     serde_json::from_value(p["Changes"].clone()).map_err(|_| "vault")?;
-                let matched = !delta.is_empty()
-                    && delta.iter().all(|(k, n)| {
-                        if k == "power" {
-                            profile::proof(v, d)
-                                .and_then(|k| doc.energy(k))
-                                .ok()
-                                .map(u32::from)
-                                == Some(*n)
-                        } else {
-                            doc.fields.iter().any(|f| &f.key == k && f.value == *n)
-                        }
-                    });
-                out["message"] = json!(if matched {
-                    l.t("Подтверждено чтением с часов")
-                } else {
-                    l.pick(
-                        "The settings did not match. Check the watch.",
-                        "Настройки не совпали. Проверь часы.",
-                        "Iestatījumi nesakrīt. Pārbaudi pulksteni.",
-                    )
-                    .into()
+                out["transfer"] = transfer(&delta, "compare", |key| {
+                    if key == "power" {
+                        profile::proof(v, d)
+                            .and_then(|k| doc.energy(k))
+                            .ok()
+                            .map(u32::from)
+                    } else {
+                        doc.fields.iter().find(|f| f.key == key).map(|f| f.value)
+                    }
                 });
-                v.set("last", &json!({"Message":out["message"]}))?;
+                v.set("last", &json!({"Unit":d.unit,"Transfer":out["transfer"]}))?;
                 v.clear("pending")?;
+            } else if p["Unit"] == d.unit {
+                out["unverifiedFile"] = json!(
+                    !s.read("NewFiles/Settings.fit")
+                        .is_ok_and(|bytes| p["Hash"] == hash(&bytes))
+                );
             }
         }
         if let Some(p) = v.get::<Value>("focus-sent")? {
@@ -296,9 +428,9 @@ impl Session {
                     v.clear("focus-sent")?;
                 } else if !interrupted {
                     out["message"] = json!(l.pick(
-                        "Unplug USB, refresh, reconnect and refresh again.",
-                        "Отключи USB, нажми «Обновить», подключи снова и повтори обновление.",
-                        "Atvieno USB, atjauno, pievieno un atjauno vēlreiz."
+                        "Profile copied. Once transfers finish, safely unplug and wait for the watch face. Refresh while unplugged to record the disconnect, then reconnect and refresh to compare the profile file.",
+                        "Файл профиля записан. Когда копирование закончится, отключи USB и дождись циферблата. Нажми «Обновить» без кабеля, чтобы программа отметила отключение. Подключи часы снова и обнови данные для сверки файла.",
+                        "Profils ierakstīts. Pēc pārsūtīšanas atvieno USB, sagaidi ciparnīcu un atjauno datus, lai reģistrētu atvienošanu. Pievieno pulksteni un atjauno datus salīdzināšanai."
                     ))
                 }
             }
@@ -380,7 +512,7 @@ impl Engine {
                     .count()
             }));
             out["queue"] = json!(s.files("NewFiles").ok().map(|q| q.len()));
-            out["errors"] = json!(
+            out["logs"] = json!(
                 [
                     "Apps/Logs/CIQ_LOG.YML",
                     "Apps/Logs/CIQ_LOG.TXT",
@@ -391,8 +523,9 @@ impl Engine {
                 .filter(|path| s
                     .read(path)
                     .is_ok_and(|b| b.iter().any(|x| *x != 0 && !x.is_ascii_whitespace())))
-                .count()
+                .collect::<Vec<_>>()
             );
+            out["errors"] = json!(out["logs"].as_array().map(Vec::len));
             let clean = d.ready(s, doc, v).is_ok();
             out["mode"] = json!("live");
             out["send"] = json!(clean && d.import);
@@ -438,6 +571,28 @@ impl Engine {
     }
     fn perform(&mut self, a: Action) -> Result<Value> {
         match a.cmd.as_str() {
+            "studioPreview" => {
+                return crate::studio::save_preview(a.image.as_deref().ok_or("invalid")?, a.mode);
+            }
+            "preferences" => {
+                a.preferences.ok_or("invalid")?.save()?;
+                return Ok(json!({"mode":"preferences"}));
+            }
+            "openRepo" | "openIssues" | "openSponsors" => {
+                let url = match a.cmd.as_str() {
+                    "openRepo" => "https://github.com/gruvX/garmin-control-center",
+                    "openIssues" => "https://github.com/gruvX/garmin-control-center/issues",
+                    _ => "https://github.com/sponsors/gruvX",
+                };
+                std::process::Command::new(
+                    std::path::PathBuf::from(std::env::var_os("SystemRoot").ok_or("browser")?)
+                        .join("explorer.exe"),
+                )
+                .arg(url)
+                .spawn()
+                .map_err(|_| "browser")?;
+                return Ok(json!({"mode":"opened"}));
+            }
             "studioList" | "studioOpen" | "studioSave" | "studioBuild" | "studioJava"
             | "studioSdk" | "studioFolder" => return crate::studio::command(&a.cmd, a.design),
             "demo" | "scan" => {
@@ -496,7 +651,6 @@ impl Engine {
         let s = c.store.as_ref();
         require(Device::parse(&s.read("GarminDevice.xml")?)? == *d && doc.bytes == s.read(FIT)?)?;
         let cancel = json!({"mode":"cancelled"});
-        let sent = json!({"mode":"sent","message":l.t("Передача проверена. Когда Garmin Express завершит все операции, отсоедини часы и дождись циферблата. Подключи ещё раз для сверки настроек.")});
         match a.cmd.as_str() {
             "backup" => d.backup(s, doc, v)?,
             "apply" => {
@@ -525,7 +679,7 @@ impl Engine {
                 }
                 d.stage(s, doc, v, &patch, json!(a.edits))?;
                 v.clear("draft")?;
-                return Ok(sent);
+                return Ok(json!({"mode":"sent","transfer":transfer(&a.edits,"queued",|_|None)}));
             }
             "studioDeploy" => {
                 let design = a.design.ok_or("invalid")?;
@@ -568,7 +722,9 @@ impl Engine {
                     return Ok(cancel);
                 }
                 d.stage(s, doc, v, &doc.toggle(k)?, json!({"power":n}))?;
-                return Ok(sent);
+                return Ok(
+                    json!({"mode":"sent","transfer":transfer(&Edits::from([("power".into(),n as u32)]),"queued",|_|None)}),
+                );
             }
             "cancelLearn" => v.clear("learn3")?,
             "startLearn" | "learn" | "profileApply" if d.advanced() => {
@@ -619,7 +775,8 @@ impl Engine {
         self.scan()
     }
     pub fn dispatch(&mut self, a: Action) -> Result<Value> {
-        let result = match self.perform(a) {
+        let initial = matches!(a.cmd.as_str(), "scan" | "demo");
+        let mut result = match self.perform(a) {
             Ok(result) => result,
             Err(error) => {
                 return Ok(
@@ -627,6 +784,9 @@ impl Engine {
                 );
             }
         };
+        if initial {
+            result["preferences"] = json!(Preferences::load());
+        }
         Ok(json!({"language":self.language.code,"choice":self.language.choice,"result":result}))
     }
     pub fn verify(&mut self) -> Result<()> {

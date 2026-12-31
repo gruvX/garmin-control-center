@@ -104,6 +104,7 @@
         var hh=twelve?((h+11)%12+1):h;
         var m=clock.min;
         var s=clock.sec;
+        @MOTION@
         scale=dc.getWidth()/466.0;
         dx=sleeping?((m%2==0)?-3:3):0;
         dy=sleeping?((m%4<2)?-3:3):0;

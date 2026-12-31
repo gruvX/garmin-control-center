@@ -28,6 +28,8 @@ struct Piece {
     source: u8,
     variant: u8,
     rotation: i16,
+    #[serde(default, skip_serializing_if = "is_tick")]
+    motion: u8,
     text: String,
     image: String,
     locked: bool,
@@ -54,20 +56,31 @@ fn check_png(data: &str) -> Result<(Vec<u8>, u32, u32)> {
     let h = u32::from_be_bytes(b[20..24].try_into().unwrap());
     Ok((b, w, h))
 }
+fn is_tick(n: &u8) -> bool {
+    *n == 0
+}
 impl Piece {
     fn digits(&self) -> bool {
         matches!(self.kind.as_str(), "time" | "date" | "value")
     }
     fn live(&self) -> bool {
-        self.digits() || matches!(self.kind.as_str(), "ring" | "chart")
+        self.digits() || matches!(self.kind.as_str(), "ring" | "chart" | "hand")
     }
     fn validate(&self) -> Result<()> {
         require(
-            (self.live() || matches!(self.kind.as_str(), "text" | "icon" | "panel" | "ticks"))
+            (self.live()
+                || matches!(
+                    self.kind.as_str(),
+                    "text" | "icon" | "panel" | "ticks" | "metal"
+                ))
                 && (0..=466).contains(&self.x)
                 && (0..=466).contains(&self.y)
                 && (6..=466).contains(&self.size)
-                && (4..=466).contains(&self.height)
+                && if self.kind == "hand" {
+                    self.size <= 230 && self.height <= 100 && self.source <= 2 && self.motion <= 2
+                } else {
+                    self.motion == 0 && (4..=466).contains(&self.height)
+                }
                 && (1..=36).contains(&self.width)
                 && self.color.len() == 6
                 && self.color.bytes().all(|v| v.is_ascii_hexdigit())
@@ -82,7 +95,13 @@ impl Piece {
         )?;
         if !self.image.is_empty() {
             let (_, w, h) = check_png(&self.image)?;
-            require(self.kind == "icon" && w > 0 && h > 0 && w <= 320 && h <= 320)?;
+            require(
+                matches!(self.kind.as_str(), "icon" | "hand")
+                    && w > 0
+                    && h > 0
+                    && w <= 320
+                    && h <= 320,
+            )?;
         }
         Ok(())
     }
@@ -112,6 +131,14 @@ impl Composer {
     }
     pub(super) fn has_time(&self) -> bool {
         self.layers.iter().any(|p| !p.hidden && p.kind == "time")
+            || (0..2).all(|n| {
+                self.layers
+                    .iter()
+                    .any(|p| p.kind == "hand" && !p.hidden && p.source == n)
+            })
+    }
+    pub(super) fn hands(&self) -> bool {
+        self.layers.iter().any(|p| !p.hidden && p.kind == "hand")
     }
     pub(super) fn resources(&self, dir: &Path) -> Result<String> {
         let mut xml = String::new();
@@ -119,26 +146,42 @@ impl Composer {
             .layers
             .iter()
             .enumerate()
-            .filter(|(_, p)| !p.hidden && p.digits())
+            .filter(|(_, p)| !p.hidden && (p.digits() || p.kind == "hand"))
         {
             let s = p.sheet.as_ref().ok_or("invalid")?;
             let (b, w, h) = check_png(&s.png)?;
-            require(
-                s.w > 0
-                    && s.h > 0
-                    && s.step > 0
-                    && s.step <= s.w
-                    && s.w <= 256
-                    && s.h <= 256
-                    && w == 4 * s.w as u32
-                    && h == 4 * s.h as u32,
-            )?;
+            if p.kind == "hand" {
+                // Compact upright sprite. Step is the distance from its top to the axle.
+                require(
+                    w == s.w as u32
+                        && h == s.h as u32
+                        && (2..=192).contains(&w)
+                        && (2..=560).contains(&h)
+                        && s.step > 0
+                        && s.step < s.h,
+                )?;
+            } else {
+                require(
+                    s.w > 0
+                        && s.h > 0
+                        && s.step > 0
+                        && s.step <= s.w
+                        && s.w <= 256
+                        && s.h <= 256
+                        && w == 4 * s.w as u32
+                        && h == 4 * s.h as u32,
+                )?;
+            }
             write(&dir.join(format!("resources/type{i}.png")), &b)?;
             xml.push_str(&format!(r#"<bitmap id="Type{i}" filename="type{i}.png"/>"#));
         }
         // Exclude obsolete rasterised glyphs when a custom typeface is replaced.
         for i in 0..32 {
-            if !self.layers.get(i).is_some_and(|p| p.digits() && !p.hidden) {
+            if !self
+                .layers
+                .get(i)
+                .is_some_and(|p| (p.digits() || p.kind == "hand") && !p.hidden)
+            {
                 let f = dir.join(format!("resources/type{i}.png"));
                 if f.is_file() {
                     std::fs::remove_file(f).map_err(|_| "vault")?;
@@ -152,6 +195,9 @@ impl Composer {
         let mut load = String::new();
         let mut sleep = String::new();
         let mut has_chart = false;
+        let mut analog_sleep = String::new();
+        let mut seen = [false; 2];
+        let mut animate = false;
         for (i, p) in self
             .layers
             .iter()
@@ -193,6 +239,20 @@ impl Composer {
                     "        stamp({x},{y},{value},sheets[index],{},{},{}); index+=1;\n",
                     s.w, s.h, s.step
                 ));
+            } else if p.kind == "hand" {
+                let mode = p.motion;
+                let off = p.rotation;
+                if source < 2 && !seen[source as usize] {
+                    analog_sleep
+                        .push_str(&format!("nightHand({x},{y},{size},{source},{off},h,m);"));
+                    seen[source as usize] = true;
+                }
+                animate |= source == 2 && mode != 0;
+                let Some(sheet) = &p.sheet else { continue };
+                load.push_str(&format!(
+                    "        sheets.add(WatchUi.loadResource(Rez.Drawables.Type{i}));\n"
+                ));
+                calls.push_str(&format!("        pointer({x},{y},{source},{off},{mode},h,m,s,sheets[index],{}); index+=1;\n",sheet.step));
             } else if p.kind == "ring" {
                 calls.push_str(&format!("        ring({x},{y},{size},{pen},{c},{bg},{glow},{halo},{depth},{source},{variant},s,m,h);\n"));
             } else {
@@ -215,8 +275,23 @@ impl Composer {
             .split_once("    function onEnterSleep")
             .expect("sleep hook");
         let prefix = format!("{before}{load}    }}\n    function onEnterSleep{after}");
-        let mut out = prefix.to_string();
-        out.push_str(&include_str!("../face/Composer.mc").replace("@DRAW@",&calls).replace("@SLEEP@",&sleep)
+        let mut out = prefix;
+        if self.hands() {
+            if seen == [true, true] {
+                sleep = analog_sleep;
+            }
+            out = out
+                .replace("sleeping=true;", "sleeping=true; stopMotion();")
+                .replace(
+                    "sleeping=false; last=-1;",
+                    "sleeping=false; last=-1; startMotion();",
+                );
+            out.push_str(
+                &include_str!("../face/Hands.mc")
+                    .replace("@ANIMATE@", if animate { "true" } else { "false" }),
+            );
+        }
+        out.push_str(&include_str!("../face/Composer.mc").replace("@MOTION@",if self.hands() {"if(!sleeping){startMotion();syncPhase(s);}"}else{""}).replace("@DRAW@",&calls).replace("@SLEEP@",&sleep)
            .replace("@HISTORY@",if has_chart{"if (!sleeping && (historyTime<0 || now-historyTime>=60 || now<historyTime)) {collect();historyTime=now;}"}else{""}));
         out
     }

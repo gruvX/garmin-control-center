@@ -25,6 +25,7 @@ use wry::{WebContext, WebViewBuilder};
 enum Message {
     Input(String),
     Reply(String),
+    Presence,
     Timeout,
 }
 
@@ -38,7 +39,8 @@ fn main() {
         });
     }
     let smoke = args.iter().any(|a| a == "--ui-test");
-    let demo = smoke || args.iter().any(|a| a == "--demo");
+    let editor = !smoke && args.iter().any(|a| a == "--studio");
+    let demo = smoke || editor || args.iter().any(|a| a == "--demo");
     let dir = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap())
         .join("GarminControlCenter")
         .join("WristQuay");
@@ -62,6 +64,25 @@ fn main() {
         .build(&events)
         .expect("Windows desktop required");
     let (sender, receiver) = mpsc::channel::<String>();
+    if !smoke {
+        let proxy = events.create_proxy();
+        std::thread::spawn(move || {
+            let _com = wpd::Apartment::init();
+            let mut last = wpd::presence().ok();
+            loop {
+                std::thread::sleep(std::time::Duration::from_secs(3));
+                let Ok(current) = wpd::presence() else {
+                    continue;
+                };
+                if last.as_ref().is_some_and(|p| p != &current)
+                    && proxy.send_event(Message::Presence).is_err()
+                {
+                    break;
+                }
+                last = Some(current);
+            }
+        });
+    }
     let replies = events.create_proxy();
     std::thread::spawn(move || {
         let _com = wpd::Apartment::init();
@@ -90,6 +111,7 @@ fn main() {
     use base64::{Engine as _, engine::general_purpose::STANDARD};
     let studio = include_str!("../ui/studio.js")
         .replace("/*DESIGNER*/", include_str!("../ui/designer.js"))
+        .replace("/*MOVEMENT*/", include_str!("../ui/movement.js"))
         .replace(
             "__GLYPHS__",
             &include_str!("../face/digits.json").replace(['\n', '\r'], ""),
@@ -106,12 +128,16 @@ fn main() {
                 "\n",
                 include_str!("../ui/studio.css"),
                 "\n",
-                include_str!("../ui/designer.css")
+                include_str!("../ui/designer.css"),
+                "\n",
+                include_str!("../ui/deck.css")
             ),
         )
         .replace(
             "/*SCRIPT*/",
-            &include_str!("../ui/app.js").replace("/*STUDIO*/", &studio),
+            &include_str!("../ui/app.js")
+                .replace("/*STUDIO*/", &studio)
+                .replace("/*DECK*/", include_str!("../ui/deck.js")),
         );
     let mut context = WebContext::new(Some(dir.join("WebView")));
     // WebView2 represents the one embedded document as a data URL on Windows.
@@ -132,7 +158,9 @@ fn main() {
                 let _ = requests.send_event(Message::Input(req.body().clone()));
             }
         })
-        .with_initialization_script(format!("window.startDemo={demo};window.checkUI={smoke};"))
+        .with_initialization_script(format!(
+            "window.openStudio={editor};window.startDemo={demo};window.checkUI={smoke};"
+        ))
         .with_html(html)
         .build(&window)
         .expect("Microsoft Edge WebView2 Runtime required");
@@ -156,6 +184,9 @@ fn main() {
             Event::UserEvent(Message::Reply(data)) => {
                 busy = false;
                 let _ = web.evaluate_script(&format!("window.receive({data})"));
+            }
+            Event::UserEvent(Message::Presence) => {
+                let _ = web.evaluate_script("window.usbChanged?.()");
             }
             Event::UserEvent(Message::Timeout) => std::process::exit(2),
             _ => {}

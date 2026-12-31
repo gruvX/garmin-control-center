@@ -11,6 +11,8 @@ const designer = (() => {
       "icon",
       "panel",
       "ticks",
+      "hand",
+      "metal",
     ];
   const labels = () => [
     L("Time", "Время", "Laiks"),
@@ -21,7 +23,9 @@ const designer = (() => {
     L("Text", "Текст", "Teksts"),
     L("Icon", "Иконка", "Ikona"),
     L("Panel", "Панель", "Panelis"),
-    L("Ticks", "Шкала", "Skala"),
+    L("Scale", "Шкала", "Skala"),
+    L("Hand", "Стрелка", "Rādītājs"),
+    L("Dial", "Диск", "Disks"),
   ];
   const keys = [
     "studio",
@@ -33,6 +37,8 @@ const designer = (() => {
     "heart",
     "panel",
     "ticks",
+    "hand",
+    "metal",
   ];
   const path = {
     number: "M9 3 6 21M18 3l-3 18M3 9h18M2 15h18",
@@ -40,6 +46,8 @@ const designer = (() => {
     trend: "M3 4v16h18M5 14l5-6 4 5 6-9",
     heart: "M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z",
     panel: "M5 5h14q3 0 3 3v8q0 3-3 3H5q-3 0-3-3V8q0-3 3-3",
+    hand: "M12 2l3 5-2 10h-2L9 7zM12 17v5M6 4a10 10 0 1 0 12 0",
+    metal: "M12 2a10 10 0 1 0 .1 0M12 5a7 7 0 1 0 .1 0M12 8a4 4 0 1 0 .1 0",
     ticks: "M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3",
     up: "M6 14l6-6 6 6",
     down: "M6 10l6 6 6-6",
@@ -56,7 +64,8 @@ const designer = (() => {
   const builtins = ["heart", "bolt", "pace", "summit", "sun", "flag"];
   const fonts = ["Segoe UI", "Bahnschrift", "Consolas", "Georgia"];
   const digit = (p) => ["time", "date", "value"].includes(p.kind);
-  const live = (p) => digit(p) || p.kind === "ring" || p.kind === "chart";
+  const live = (p) =>
+    digit(p) || p.kind === "ring" || p.kind === "chart" || p.kind === "hand";
   const isLayer = () => !!face.pro;
   const items = () => face.pro.layers;
   let selected = -1,
@@ -88,6 +97,7 @@ const designer = (() => {
     hidden: false,
     ...more,
   });
+  /*MOVEMENT*/
   const create = (blank = false) => {
     const d = preset(4);
     d.name = blank ? "Untitled" : "Ion";
@@ -163,14 +173,34 @@ const designer = (() => {
     )
       return assetError();
     historyStep();
-    arr.push(p);
-    setIndex(arr.length - 1);
+    if (p.kind === "metal") {
+      arr.unshift(p);
+      setIndex(0);
+    } else {
+      arr.push(p);
+      setIndex(arr.length - 1);
+    }
     studioTab = 1;
     asleep = false;
     markEdit();
     $(".inspector").scrollTop = 0;
   }
   function newItem(k) {
+    if (k === "hand") {
+      const i =
+        [0, 1, 2].find(
+          (i) => !items().some((p) => isHand(p) && p.source === i && !p.hidden),
+        ) ?? 2;
+      return add(hand(i, i === 2 ? 3 : 0));
+    }
+    if (k === "metal")
+      return add(
+        base("metal", 233, 233, 454, "163A55", { width: 20, depth: 5 }),
+      );
+    if (k === "ticks")
+      return add(
+        base("ticks", 233, 233, 438, "CADDE8", { height: 16, width: 3 }),
+      );
     const n = kinds.indexOf(k);
     if (n < 0) return;
     const p = base(
@@ -296,8 +326,12 @@ const designer = (() => {
         const cv = document.createElement("canvas");
         cv.width = cv.height = 288;
         const k = 288 / Math.max(im.naturalWidth, im.naturalHeight);
+        if (isHand(p)) {
+          cv.width = Math.max(1, Math.round(im.naturalWidth * k));
+          cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+        }
         const q = cv.getContext("2d");
-        q.translate(144, 144);
+        q.translate(cv.width / 2, cv.height / 2);
         q.scale(k, k);
         q.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2);
         const image = cv.toDataURL().split(",")[1];
@@ -404,16 +438,12 @@ const designer = (() => {
           else q.stroke(v);
           q.restore();
         }
-      } else if (p.kind === "ticks") {
-        const n = [60, 12, 120][p.variant] || 60;
-        for (let i = 0; i < n; i++) {
-          q.beginPath();
-          q.moveTo(0, -s / 2);
-          q.lineTo(0, -s / 2 + (i % 5 === 0 ? 13 : 5));
-          q.stroke();
-          q.rotate((Math.PI * 2) / n);
-        }
-      }
+      } else if (p.kind === "ticks") graduations(q, p);
+    }
+    if (p.kind === "metal") {
+      metal(q, p);
+      q.restore();
+      return;
     }
     fx(q, p, shape, ratio);
     if (p.kind === "panel" && p.depth) {
@@ -423,17 +453,24 @@ const designer = (() => {
     }
     q.restore();
   }
-  function background(f, size) {
+  function background(f, size, preview = false) {
     const cv = plate(f, size),
       q = cv.getContext("2d");
     for (const p of f.pro.layers) if (!live(p) && !p.hidden) backdrop(q, p);
-    return cv;
+    return preview ? cv : displayColors(cv);
   }
   const chars = "0123456789:.-/% ";
   function sheet(p, side) {
-    const key = [p.color, p.font, fontName, p.depth, p.glow, p.size, side].join(
-      "-",
-    );
+    const key = [
+      p.color,
+      p.font,
+      fontName,
+      p.depth,
+      p.glow,
+      p.size,
+      side,
+      currentScreen()?.mip,
+    ].join("-");
     if (sheets.has(key)) return sheets.get(key);
     const cv = document.createElement("canvas"),
       q = cv.getContext("2d"),
@@ -463,21 +500,21 @@ const designer = (() => {
       fx(q, p, () => q.fillText(chars[i], 0, rise, p.size * 0.59), scale);
       q.restore();
     }
-    const obj = { cv, w, h, step };
+    const obj = { cv: displayColors(cv), w, h, step };
     if (sheets.size >= 14) sheets.clear();
     sheets.set(key, obj);
     return obj;
   }
-  function value(p, d) {
+  function value(p, d, design = face) {
     const pair = (v) => String(v).padStart(2, "0");
     const h = d.getHours(),
       dd = pair(d.getDate()),
       mm = pair(d.getMonth() + 1);
     if (p.kind === "date")
-      return face.day_first ? dd + "/" + mm : mm + "/" + dd;
+      return design.day_first ? dd + "/" + mm : mm + "/" + dd;
     if (p.kind === "time")
       return (
-        pair(face.hour12 ? h % 12 || 12 : h) +
+        pair(design.hour12 ? h % 12 || 12 : h) +
         ":" +
         pair(d.getMinutes()) +
         (p.variant ? ":" + pair(d.getSeconds()) : "")
@@ -499,12 +536,13 @@ const designer = (() => {
     61, 63, 59, 61, 68, 64, 69, 66, 72, 86, 67, 62, 70, 66, 75, 78, 73, 71, 80,
     74, 68, 72, 79, 74,
   ];
-  function drawLive(q, p, now, side) {
+  function drawLive(q, p, now, side, design = face) {
     q.save();
     q.translate(p.x, p.y);
-    if (digit(p)) {
+    if (isHand(p)) pointer(q, p, now, side);
+    else if (digit(p)) {
       const { cv, w, h, step } = sheet(p, side),
-        s = value(p, now);
+        s = value(p, now, design);
       q.scale(466 / side, 466 / side);
       for (let i = 0; i < s.length; i++) {
         const n = chars.indexOf(s[i]);
@@ -579,8 +617,45 @@ const designer = (() => {
     }
     return [p.x - w / 2, p.y - h / 2, w, h];
   }
+  // Independent previews share the editor renderer without changing the open project.
+  const plates = new WeakMap();
+  function digitalSleep(cv, design, d) {
+    const p = design.pro.layers.find((p) => p.kind === "time" && !p.hidden);
+    if (p && design.aod !== 2) {
+      const z = clip(p.size / 150, 0.36, 0.85),
+        tx = clip(p.x, 176 * z, 466 - 176 * z),
+        ty = clip(p.y, 68 * z, 466 - 68 * z);
+      const tmp = preset(4);
+      tmp.hour12 = design.hour12;
+      tmp.art.scale = z * 100;
+      tmp.art.x[0] = tx;
+      tmp.art.y[0] = ty;
+      tmp.tint = false;
+      tmp.aod = 1;
+      paintFace(cv, tmp, true, d);
+    }
+    return;
+  }
+  function preview(cv, design, night, d) {
+    if (!design.pro) return paintFace(cv, design, night, d);
+    const q = cv.getContext("2d"),
+      scale = cv.width / 466;
+    q.setTransform(scale, 0, 0, scale, 0, 0);
+    q.fillStyle = "#000";
+    q.fillRect(0, 0, 466, 466);
+    if (night) {
+      if (design.pro.layers.some(isHand))
+        return nightDial(q, d, design.pro.layers);
+      return digitalSleep(cv, design, d);
+    }
+    if (!plates.has(design)) plates.set(design, background(design, 466, true));
+    q.drawImage(plates.get(design), 0, 0);
+    for (const p of design.pro.layers)
+      if (live(p) && !p.hidden) drawLive(q, p, d, 466, design);
+  }
   function paint(cv, night, d) {
     if (!cv) return;
+    d = playback(d);
     const q = cv.getContext("2d"),
       side = editorTarget(),
       ratio = cv.width / 466;
@@ -588,36 +663,36 @@ const designer = (() => {
     q.fillStyle = "#000";
     q.fillRect(0, 0, 466, 466);
     if (night) {
-      const hint = $(".studioHint");
+      const hint = cv.id === "dial" ? $(".studioHint") : null;
       if (hint) {
         hint.classList.remove("warn");
-        hint.textContent = L(
-          "Always On · simplified time only",
-          "Always On · только контуры времени",
-          "Always On · tikai laika kontūras",
-        );
+        hint.textContent =
+          face.aod === 2
+            ? L("Display off", "Экран выключен", "Izslēgts")
+            : hasHands()
+              ? L(
+                  "Always On · hours and minutes",
+                  "Always On · часы и минуты",
+                  "Always On · stundas un minūtes",
+                )
+              : L(
+                  "Always On · simplified time only",
+                  "Always On · только контуры времени",
+                  "Always On · tikai laika kontūras",
+                );
       }
-      const p = items().find((p) => p.kind === "time" && !p.hidden);
-      if (p && face.aod !== 2) {
-        const z = clip(p.size / 150, 0.36, 0.85),
-          tx = clip(p.x, 176 * z, 466 - 176 * z),
-          ty = clip(p.y, 68 * z, 466 - 68 * z);
-        const tmp = preset(4);
-        tmp.hour12 = face.hour12;
-        tmp.art.scale = z * 100;
-        tmp.art.x[0] = tx;
-        tmp.art.y[0] = ty;
-        tmp.tint = false;
-        tmp.aod = 1;
-        paintFace(cv, tmp, true, d);
-      }
-      return;
+      if (hasHands() && face.aod !== 2) return nightDial(q, d);
+      return digitalSleep(cv, face, d);
     }
     if (!assets()) return;
     if (!underlay) underlay = background(face, side);
     q.drawImage(underlay, 0, 0, 466, 466);
     for (const p of items()) if (live(p) && !p.hidden) drawLive(q, p, d, side);
     q.save();
+    if (cv.id !== "dial") {
+      q.restore();
+      return;
+    }
     if (showGrid || grab) {
       q.setLineDash([6, 5]);
       q.strokeStyle = "#ffffff55";
@@ -634,23 +709,45 @@ const designer = (() => {
     }
     const p = chosen();
     if (p && !p.hidden && studioTab === 1) {
-      const [x, y, w, h] = rect(p);
-      q.strokeStyle = p.locked ? "#9da7b5" : "#bcff82";
-      q.lineWidth = 1.5;
-      q.strokeRect(x - 4, y - 4, w + 8, h + 8);
-      if (!p.locked) {
-        q.fillStyle = "#bcff82";
-        for (const u of [x - 4, x + w + 4])
-          for (const v of [y - 4, y + h + 4]) q.fillRect(u - 3, v - 3, 6, 6);
+      if (isHand(p)) {
+        q.translate(p.x, p.y);
+        q.rotate(angle(p, d));
+        q.strokeStyle = p.locked ? "#858585" : "#bcff82";
+        q.lineWidth = 1.2;
+        q.setLineDash([4, 3]);
+        q.strokeRect(
+          -p.width / 2 - 4,
+          -p.size - 4,
+          p.width + 8,
+          p.size + p.height + 8,
+        );
+        q.fillStyle = q.strokeStyle;
+        if (!p.locked) q.fillRect(-4, -p.size - 8, 8, 8);
+      } else {
+        const [x, y, w, h] = rect(p);
+        q.strokeStyle = p.locked ? "#9da7b5" : "#bcff82";
+        q.lineWidth = 1.5;
+        q.strokeRect(x - 4, y - 4, w + 8, h + 8);
+        if (!p.locked) {
+          q.fillStyle = "#bcff82";
+          for (const u of [x - 4, x + w + 4])
+            for (const v of [y - 4, y + h + 4]) q.fillRect(u - 3, v - 3, 6, 6);
+        }
       }
     }
     q.restore();
     const hint = $(".studioHint");
     if (hint) {
-      const noClock = !items().some((p) => !p.hidden && p.kind === "time");
+      const noClock = !hasTime();
       const cut = items().some((p) => {
         if (p.hidden) return false;
         const [, , w, h] = rect(p);
+        if (isHand(p))
+          return (
+            Math.hypot(p.x - 233, p.y - 233) + Math.max(p.size, p.height) > 233
+          );
+        if (p.kind === "metal")
+          return Math.hypot(p.x - 233, p.y - 233) + p.size / 2 > 233;
         if (["ring", "ticks"].includes(p.kind))
           return (
             Math.hypot(p.x - 233, p.y - 233) + p.size / 2 + p.width / 2 > 233
@@ -674,29 +771,38 @@ const designer = (() => {
         );
         return;
       }
-      hint.textContent = noClock
-        ? L(
-            "Choose Time below to add a clock",
-            "Добавь время с панели внизу",
-            "Pievieno laiku no rīkjoslas",
-          )
-        : L(
-            "Local time · sample data",
-            "Местное время · примеры данных",
-            "Vietējais laiks · parauga dati",
-          );
+      hint.textContent =
+        !noClock && anchor
+          ? L(
+              "Preview · sample data",
+              "Просмотр · примеры данных",
+              "Priekšskatījums · parauga dati",
+            )
+          : noClock
+            ? L(
+                "Add time or both hour and minute hands",
+                "Добавь время или часовую и минутную стрелки",
+                "Pievieno laiku vai stundu un minūšu rādītājus",
+              )
+            : L(
+                "Local time · sample data",
+                "Местное время · примеры данных",
+                "Vietējais laiks · parauga dati",
+              );
     }
   }
   const title = (p) =>
-    p.kind === "text"
-      ? p.text || labels()[5]
-      : p.kind === "value"
-        ? metricNames()[p.source]
-        : p.kind === "ring"
-          ? sources()[p.source]
-          : p.kind === "chart"
-            ? L("Heart rate", "Пульс", "Pulss")
-            : labels()[kinds.indexOf(p.kind)];
+    isHand(p)
+      ? handNames()[p.source]
+      : p.kind === "text"
+        ? p.text || labels()[5]
+        : p.kind === "value"
+          ? metricNames()[p.source]
+          : p.kind === "ring"
+            ? sources()[p.source]
+            : p.kind === "chart"
+              ? L("Heart rate", "Пульс", "Pulss")
+              : labels()[kinds.indexOf(p.kind)];
   const sources = () => [
     metricNames()[7],
     metricNames()[2],
@@ -765,12 +871,16 @@ const designer = (() => {
     '<div class="startButtons">' +
     btn(L("Blank", "С нуля", "Tukšs"), "blankFace", "plus") +
     btn("Ion", "ionFace", "orbit") +
+    btn(L("Analog", "Стрелки", "Analogs"), "analogFace", "hand") +
+    btn(L("Hybrid", "Гибрид", "Hibrīds"), "hybridFace", "studio") +
     btn(L("Gallery", "Шаблоны", "Veidnes"), "templates", "overview") +
     "</div>";
   function toolbar() {
     return (
       '<div class="addStrip">' +
-      kinds.map((k, i) => btn(labels()[i], "insert:" + k, keys[i])).join("") +
+      [9, 8, 10, 0, 1, 2, 3, 4, 5, 6, 7]
+        .map((i) => btn(labels()[i], "insert:" + kinds[i], keys[i]))
+        .join("") +
       "</div>"
     );
   }
@@ -917,13 +1027,94 @@ const designer = (() => {
           "Pēdējie 24 pulsa mērījumi. Ja datu nav, parādās svītra.",
         ) +
         "</p>";
-    if (p.kind === "ticks")
-      f += select("variant", L("Marks", "Деления", "Iedaļas"), [
-        "60",
-        "12",
-        "120",
+    if (isHand(p)) {
+      f +=
+        select("source", L("Role", "Назначение", "Loma"), handNames()) +
+        select(
+          "motion",
+          L("Motion", "Ход", "Kustība"),
+          [
+            L("Tick", "Шаг", "Solis"),
+            L("Sweep", "Плавный", "Plūstoša"),
+            ...(p.source === 2 ? [L("Recoil", "Отскок", "Atsitiens")] : []),
+          ],
+          p.motion || 0,
+        );
+      if (!p.image)
+        f += select("variant", L("Shape", "Форма", "Forma"), [
+          L("Lume", "Люминофор", "Luminofors"),
+          L("Dauphine", "Дофин", "Dauphine"),
+          L("Baton", "Батон", "Stienis"),
+          L("Lollipop", "Метка", "Punkts"),
+          L("Open", "Скелетон", "Skelets"),
+          L("Arrow", "Копьё", "Bulta"),
+        ]);
+      f +=
+        btn(
+          p.image
+            ? L("Replace hand", "Заменить стрелку", "Aizstāt rādītāju")
+            : L("Import hand", "Своя стрелка", "Ielādēt rādītāju"),
+          "loadIcon",
+          "upload",
+          "photoBtn",
+        ) +
+        (p.image
+          ? btn(
+              L("Use shape", "Вернуть форму", "Lietot formu"),
+              "glyph:" + p.variant,
+              "hand",
+            )
+          : "") +
+        "<p>" +
+        L(
+          "PNG or SVG · tip up. Tail length sets the pivot. Extra frames only while awake.",
+          "PNG или SVG остриём вверх. Длина хвоста задаёт ось. Анимация работает в активном режиме.",
+          "PNG vai SVG ar galu uz augšu. Aste nosaka asi. Animācija tikai aktīvā režīmā.",
+        ) +
+        "</p>";
+      f += range("height", L("Tail", "Хвост", "Aste"), 0, 100);
+    }
+    if (p.kind === "metal")
+      f += select("variant", L("Finish", "Фактура", "Apdare"), [
+        L("Sunburst", "Солнечные лучи", "Saules stari"),
+        L("Grooves", "Бороздки", "Rievas"),
+        L("Satin", "Сатин", "Satīns"),
       ]);
-    if (digit(p) || p.kind === "text") {
+    if (p.kind === "ticks") {
+      f += select("source", L("Scale", "Разметка", "Skala"), [
+        L("Ticks", "Риски", "Iedaļas"),
+        L("Applied", "Накладные", "Indeksi"),
+        L("Dots", "Точки", "Punkti"),
+        "1 – 12",
+        "I – XII",
+        "3 · 6 · 9 · 12",
+        "00 – 55",
+        "00 – 23",
+      ]);
+      if (p.source < 3)
+        f += select("variant", L("Marks", "Деления", "Iedaļas"), [
+          "60",
+          "12",
+          "120",
+          "24",
+          "36",
+          "72",
+        ]);
+      if (p.source !== 2)
+        f += range(
+          "height",
+          p.source < 3
+            ? L("Length", "Длина", "Garums")
+            : L("Font size", "Кегль", "Burtu izmērs"),
+          4,
+          p.source === 0 ? 50 : 60,
+        );
+    }
+    if (
+      digit(p) ||
+      p.kind === "text" ||
+      (p.kind === "ticks" && p.source >= 3)
+    ) {
       f += select("font", L("Typeface", "Шрифт", "Fonts"), [
         ...fonts,
         ...(face.pro.font_data ? [face.pro.font_name] : []),
@@ -942,19 +1133,29 @@ const designer = (() => {
           "photoBtn",
         ) + "<p>TTF · OTF · WOFF · WOFF2 ≤ 3 MB</p>";
     }
-    f += range("size", L("Size", "Размер", "Izmērs"), 10, maxSize(p));
+    f += range(
+      "size",
+      isHand(p)
+        ? L("Length", "Длина", "Garums")
+        : L("Size", "Размер", "Izmērs"),
+      10,
+      maxSize(p),
+    );
     if (["panel", "chart"].includes(p.kind))
       f += range("height", L("Height", "Высота", "Augstums"), 6, 360);
-    if (["chart", "ring", "panel", "ticks"].includes(p.kind))
+    if (
+      ["chart", "ring", "panel", "ticks", "metal", "hand"].includes(p.kind) &&
+      !(p.kind === "ticks" && p.source >= 3)
+    )
       f += range(
         "width",
         p.kind === "panel"
           ? L("Radius", "Скругление", "Rādiuss")
           : L("Stroke", "Толщина", "Biezums"),
         1,
-        24,
+        isHand(p) || p.kind === "metal" ? 36 : 24,
       );
-    if (!live(p))
+    if (!live(p) || isHand(p))
       f += range("rotation", L("Angle", "Угол", "Leņķis"), -180, 180);
     f +=
       '<div class="swatches">' +
@@ -984,6 +1185,8 @@ const designer = (() => {
     return head + f;
   }
   function maxSize(p) {
+    if (isHand(p)) return 230;
+    if (p.kind === "metal") return 466;
     return digit(p)
       ? p.kind === "time"
         ? 142
@@ -1000,10 +1203,27 @@ const designer = (() => {
     $(".inspector").scrollTop = 0;
   }
   function action(k, v) {
-    if (["blankFace", "ionFace", "templates"].includes(k)) {
+    if (k === "motion") {
+      play(v);
+      return true;
+    }
+    if (
+      [
+        "blankFace",
+        "ionFace",
+        "analogFace",
+        "hybridFace",
+        "templates",
+      ].includes(k)
+    ) {
       if (studioDirty && !confirm(t("lose"))) return true;
       const device = face.device;
-      face = k === "templates" ? preset() : create(k === "blankFace");
+      face =
+        k === "analogFace" || k === "hybridFace"
+          ? example(k === "hybridFace")
+          : k === "templates"
+            ? preset()
+            : create(k === "blankFace");
       face.device = device;
       startEdit();
       studioDirty = false;
@@ -1073,15 +1293,12 @@ const designer = (() => {
     return true;
   }
   function exportScene(action) {
-    if (
-      action === "studioBuild" &&
-      !items().some((p) => p.kind === "time" && !p.hidden)
-    )
+    if (action === "studioBuild" && !hasTime())
       return toast(
         L(
-          "Add a visible time layer before building.",
-          "Чтобы собрать, добавь видимый слой времени.",
-          "Pievieno redzamu laika slāni.",
+          "Add visible digital time or hour and minute hands.",
+          "Добавь цифровое время или часовую и минутную стрелки.",
+          "Pievieno laiku vai stundu un minūšu rādītājus.",
         ),
       );
     if (
@@ -1096,6 +1313,14 @@ const designer = (() => {
       if (!p.hidden && digit(p)) {
         const { cv, w, h, step } = sheet(p, side);
         p.sheet = { w, h, step, png: cv.toDataURL().split(",")[1] };
+      } else if (!p.hidden && isHand(p)) {
+        const { cv, step } = sprite(p, side);
+        p.sheet = {
+          w: cv.width,
+          h: cv.height,
+          step,
+          png: cv.toDataURL().split(",")[1],
+        };
       }
     if (JSON.stringify(design).length > 17000000) return assetError();
     if (action === "studioBuild") {
@@ -1127,8 +1352,12 @@ const designer = (() => {
     if (k === "hour12" || k === "day_first") face[k] = !!Number(el.value);
     else if (k === "color") p.color = el.value.slice(1).toUpperCase();
     else if (k === "text") p.text = el.value;
-    else if (el.tagName === "SELECT") p[k] = +el.value;
-    else p[k] = clip(Math.round(+el.value), +el.min, +el.max);
+    else if (el.tagName === "SELECT") {
+      p[k] = +el.value;
+      if (isHand(p) && p.source !== 2 && p.motion === 2) p.motion = 1;
+      if (p.kind === "ticks" && k === "source" && p.source === 0)
+        p.height = Math.min(p.height, 50);
+    } else p[k] = clip(Math.round(+el.value), +el.min, +el.max);
     if (e.type === "change") {
       editing = null;
       if (el.type === "text" || el.type === "number") {
@@ -1147,7 +1376,26 @@ const designer = (() => {
   function inside(p, x, y) {
     if (p.locked || p.hidden) return false;
     const d = Math.hypot(x - p.x, y - p.y);
-    if (p.kind === "ring" || p.kind === "ticks")
+    if (isHand(p)) {
+      const a = angle(p, lastDialTime || new Date()),
+        u = x - p.x,
+        v = y - p.y;
+      const along = u * Math.sin(a) - v * Math.cos(a);
+      return (
+        along >= -p.height - 4 &&
+        along <= p.size + 5 &&
+        Math.abs(u * Math.cos(a) + v * Math.sin(a)) <=
+          Math.max(7, p.width / 2 + 3)
+      );
+    }
+    if (p.kind === "ticks") {
+      const inset = p.source < 3 ? Math.min(p.height, p.size * 0.27) : 0;
+      return (
+        Math.abs(d - (p.size - inset) / 2) <
+        Math.max(9, (inset || p.height) * 0.55)
+      );
+    }
+    if (p.kind === "ring" || p.kind === "metal")
       return Math.abs(d - p.size / 2) < Math.max(9, p.width / 2 + 3);
     const [, , w, h] = rect(p),
       a = (-p.rotation * Math.PI) / 180,
@@ -1159,11 +1407,22 @@ const designer = (() => {
     );
   }
   function active() {
-    return page === "studio" && face.pro && !request && !asleep;
+    return (
+      page === "studio" && face.pro && !request && !asleep && !$("#modal").open
+    );
   }
   function handle(x, y) {
     const p = chosen();
     if (!p || p.locked || p.hidden || studioTab !== 1) return null;
+    if (isHand(p)) {
+      const a = angle(p, lastDialTime || new Date());
+      return Math.hypot(
+        x - p.x - (p.size + 4) * Math.sin(a),
+        y - p.y + (p.size + 4) * Math.cos(a),
+      ) < 11
+        ? { sx: 1, sy: 1 }
+        : null;
+    }
     const [u, v, w, h] = rect(p);
     for (const sx of [-1, 1])
       for (const sy of [-1, 1]) {
@@ -1226,7 +1485,9 @@ const designer = (() => {
     const p = chosen();
     if (p && grab.sizing) {
       const { sx, sy, w, h, size, height } = grab.sizing;
-      if (p.kind === "panel" || p.kind === "chart") {
+      if (isHand(p))
+        p.size = clip(Math.round(Math.hypot(x - p.x, y - p.y) - 4), 10, 230);
+      else if (p.kind === "panel" || p.kind === "chart") {
         p.size = clip(Math.round(size + 2 * dx * sx), 10, maxSize(p));
         p.height = clip(Math.round(height + 2 * dy * sy), 6, 360);
       } else
@@ -1329,6 +1590,14 @@ const designer = (() => {
   });
   return {
     create,
+    preview,
+    example,
+    animating,
+    transport,
+    resetClock,
+    modelName,
+    status,
+    aodLabel,
     list,
     choices,
     inspector,
